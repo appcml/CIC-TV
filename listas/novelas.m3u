@@ -1,41 +1,89 @@
 #EXTM3U
-# Playlist de canales de Novelas - México y otros países
+# Lista variada de Novelas - México, Latam, Turquía, Brasil y más
+# Actualizada - Los enlaces pueden dejar de funcionar
 
-#EXTINF:-1 tvg-id="TlnovelasMexico.mx" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/6/62/Tlnovelas_logo_2021.png" group-title="Novelas México",Tlnovelas México
+#################### NOVELAS MÉXICO ####################
+
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/6/62/Tlnovelas_logo_2021.png" group-title="México",Tlnovelas México
 http://167.249.23.102:8000/play/a0g8/index.m3u8
 
-#EXTINF:-1 tvg-id="TlnovelasLatinAmerica.mx" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/6/62/Tlnovelas_logo_2021.png" group-title="Novelas México",Tlnovelas Latin America
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/6/62/Tlnovelas_logo_2021.png" group-title="México",Tlnovelas Latin America
 http://138.121.15.230:9002/TELENOVELAS/index.m3u8
 
-#EXTINF:-1 tvg-id="LasEstrellas.mx" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/41/Las_Estrellas.svg" group-title="Novelas México",Las Estrellas
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/41/Las_Estrellas.svg" group-title="México",Las Estrellas
 https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8
 
-#EXTINF:-1 tvg-id="TelevisaTelenovelas" tvg-logo="" group-title="Novelas México",Televisa Telenovelas
+#EXTINF:-1 tvg-logo="" group-title="México",Televisa Telenovelas
 https://televisa-televisa-1-it.samsung.wurl.tv/playlist.m3u8
 
-#EXTINF:-1 tvg-id="TodoNovelas" tvg-logo="https://i.imgur.com/NuYwGok.png" group-title="Novelas México",Todo Novelas / Zylo
+#EXTINF:-1 tvg-logo="https://i.imgur.com/NuYwGok.png" group-title="México",Todo Novelas / Zylo
 https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8
 
-#EXTINF:-1 tvg-id="RCNNovelas.co" tvg-logo="https://i.imgur.com/9wxdWNQ.png" group-title="Novelas Colombia",RCN Novelas
-https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8
-
-#EXTINF:-1 tvg-id="PassionNovelas" tvg-logo="" group-title="Novelas Varios",Passion Novelas
-https://d219tvyafu2vka.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-csm4hzxgjueax/index.m3u8
-
-#EXTINF:-1 tvg-id="KanalDDrama" tvg-logo="https://i.imgur.com/WIeZMKT.png" group-title="Novelas Turcas",Kanal D Drama
-https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01602-themahqfrance-vivekanald-samsungspain/playlist.m3u8
-
-#EXTINF:-1 tvg-id="Azteca7.mx" tvg-logo="https://i.imgur.com/UtFXjIn.png" group-title="Novelas México",Azteca 7
+#EXTINF:-1 tvg-logo="https://i.imgur.com/UtFXjIn.png" group-title="México",Azteca 7
 http://187.245.231.226:8000/play/a0uz/index.m3u8
 
-#EXTINF:-1 tvg-id="ImagenTV.mx" tvg-logo="https://i.imgur.com/lKrRvtS.png" group-title="Novelas México",Imagen TV
+#EXTINF:-1 tvg-logo="" group-title="México",Azteca Corazón
+http://200.115.120.1:8000/play/ca020/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/lKrRvtS.png" group-title="México",Imagen TV
 https://igd-it-runtime.otteravision.com/igd/it/it.m3u8
 
-#EXTINF:-1 tvg-id="Galavision" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Galavision_Logo_2024.svg/960px-Galavision_Logo_2024.svg.png" group-title="Novelas México",Galavisión
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Galavision_Logo_2024.svg/960px-Galavision_Logo_2024.svg.png" group-title="México",Galavisión
 http://200.115.120.1:8000/play/ca128/index.m3u8
 
-#EXTINF:-1 tvg-id="TelemundoRomance" tvg-logo="https://i.imgur.com/vqjL9Tq.png" group-title="Novelas Varios",Telemundo Romance
+#################### CANELA TV & FAST NOVELAS ####################
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/GrtNJki.png" group-title="Canela / FAST",Canela Telenovelas
+https://stream.ads.ottera.tv/playlist.m3u8?network_id=1152
+
+#EXTINF:-1 tvg-logo="" group-title="Canela / FAST",Novelísima
+https://stream.ads.ottera.tv/playlist.m3u8?network_id=2380
+
+#EXTINF:-1 tvg-logo="" group-title="Canela / FAST",Novelas Turcas (Canela)
+https://stream.ads.ottera.tv/playlist.m3u8?network_id=5088
+
+#EXTINF:-1 tvg-logo="" group-title="Canela / FAST",Novelas Inolvidables
+https://stream.ads.ottera.tv/playlist.m3u8?network_id=5550
+
+#EXTINF:-1 tvg-logo="" group-title="Canela / FAST",Hercai (Canela)
+https://stream.ads.ottera.tv/playlist.m3u8?network_id=6286
+
+#################### SONY & OTROS ####################
+
+#EXTINF:-1 tvg-logo="" group-title="Sony / Otros",Sony One Novelas
+https://spt-novelas-1-us.lg.wurl.tv/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="" group-title="Sony / Otros",Sony One Novelas (Xiaomi)
+https://spt-sonyonenovelas-1-mx.xiaomi.wurl.tv/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="" group-title="Sony / Otros",Passion Novelas
+https://d219tvyafu2vka.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-csm4hzxgjueax/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/vqjL9Tq.png" group-title="Sony / Otros",Telemundo Romance
 https://xumo-drct-ch836-57aiq.fast.nbcuni.com/live/master.m3u8
 
-#EXTINF:-1 tvg-id="13Teleseries.cl" tvg-logo="https://i.imgur.com/Agtfbfi.png" group-title="Novelas Chile",13 Teleseries
+#################### COLOMBIA & CHILE ####################
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/9wxdWNQ.png" group-title="Colombia",RCN Novelas
+https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/Agtfbfi.png" group-title="Chile",13 Teleseries
 https://origin.dpsgo.com/ssai/event/f4TrySe8SoiGF8Lu3EIq1g/master.m3u8
+
+#################### TURCAS ####################
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/WIeZMKT.png" group-title="Turcas",Kanal D Drama
+https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01602-themahqfrance-vivekanald-samsungspain/playlist.m3u8
+
+#################### BRASIL / PORTUGUÉS ####################
+
+#EXTINF:-1 tvg-logo="" group-title="Brasil / Portugués",TVi Ficção (Portugal)
+https://video-auth2.iol.pt/live_tvi_ficcao/live_tvi_ficcao/edge_servers/tvificcao-720p/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="" group-title="Brasil / Portugués",Novelando HD
+https://cc-21vbc0vo9kqq3.akamaized.net/playlist.m3u8
+
+#################### OTROS / PLUTO STYLE ####################
+
+#EXTINF:-1 tvg-logo="" group-title="Otros",TV Novelas Drama (Pluto style)
+https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5e84dbf4a838b60007ffbba1/master.m3u8?advertisingId=&appName=web&appStoreUrl=&appVersion=DNT&app_name=&architecture=&buildVersion=&deviceDNT=0&deviceId=5e84dbf4a838b60007ffbba1&deviceLat=&deviceLon=&deviceMake=web&deviceModel=web&deviceType=web&deviceVersion=DNT&includeExtendedEvents=false&marketingRegion=US&serverSideAds=false&sid=942&terminate=false&userId=
