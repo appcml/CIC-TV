@@ -1,11 +1,9 @@
 // ═══════════════════════════════════════════════════════
-// sw.js — CIC TV Service Worker v2
-// Estrategia: cache-first para assets, network-first para streams
+// sw.js — CIC TV Service Worker v3
 // ═══════════════════════════════════════════════════════
-const CACHE_NAME   = 'cic-tv-v2';
-const CACHE_STATIC = 'cic-tv-static-v2';
+const CACHE_NAME   = 'cic-tv-v3';
+const CACHE_STATIC = 'cic-tv-static-v3';
 
-// Assets que se cachean al instalar
 const STATIC_ASSETS = [
   '/CIC-TV/',
   '/CIC-TV/index.html',
@@ -17,11 +15,9 @@ const STATIC_ASSETS = [
   '/CIC-TV/icons/icon-512.png',
 ];
 
-// ── Instalación ──────────────────────────────────────
 self.addEventListener('install', function(e) {
   e.waitUntil(
     caches.open(CACHE_STATIC).then(function(cache) {
-      // Cachear assets estáticos (fallos silenciosos para los opcionales)
       return Promise.allSettled(
         STATIC_ASSETS.map(function(url) {
           return cache.add(url).catch(function() {});
@@ -33,7 +29,6 @@ self.addEventListener('install', function(e) {
   );
 });
 
-// ── Activación ───────────────────────────────────────
 self.addEventListener('activate', function(e) {
   e.waitUntil(
     caches.keys().then(function(keys) {
@@ -50,11 +45,9 @@ self.addEventListener('activate', function(e) {
   );
 });
 
-// ── Fetch ─────────────────────────────────────────────
 self.addEventListener('fetch', function(e) {
   var url = e.request.url;
 
-  // Streams M3U8/media: siempre desde la red (no cachear)
   if (url.includes('.m3u8') || url.includes('.m3u') || url.includes('.ts') ||
       url.includes('stream') || url.includes('/live/') ||
       url.includes('supabase') || url.includes('api.anthropic')) {
@@ -64,22 +57,16 @@ self.addEventListener('fetch', function(e) {
     return;
   }
 
-  // JSON del repo (canales, radios, partidos): network-first con fallback cache
-  if (url.includes('canales.json') || url.includes('radios.json') ||
-      url.includes('partidos.json')) {
+  // monitor.js y JSON grandes: siempre network-first para obtener cambios y listas al instante
+  if (url.includes('monitor.js') || url.includes('canales') || url.includes('radios') || url.includes('partidos.json')) {
     e.respondWith(
-      fetch(e.request).then(function(res) {
-        var clone = res.clone();
-        caches.open(CACHE_NAME).then(function(c) { c.put(e.request, clone); });
-        return res;
-      }).catch(function() {
+      fetch(e.request).catch(function() {
         return caches.match(e.request);
       })
     );
     return;
   }
 
-  // Assets estáticos (JS, CSS, HTML): cache-first
   if (e.request.method === 'GET') {
     e.respondWith(
       caches.match(e.request).then(function(cached) {
@@ -91,7 +78,6 @@ self.addEventListener('fetch', function(e) {
           }
           return res;
         }).catch(function() {
-          // Offline: devolver index.html para navegación
           if (e.request.mode === 'navigate') {
             return caches.match('/CIC-TV/index.html');
           }
@@ -102,7 +88,6 @@ self.addEventListener('fetch', function(e) {
   }
 });
 
-// ── Notificaciones Push ───────────────────────────────
 self.addEventListener('push', function(e) {
   if (!e.data) return;
   try {
