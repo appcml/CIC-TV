@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-// monitor.js — CIC TV v8 (completo para móvil, APK Median y PC)
+// monitor.js — CIC TV v9 (anti-offline / anti-bloqueados + móvil/APK)
 // ═══════════════════════════════════════════════════════════════
 
 var MON = {
@@ -27,22 +27,104 @@ function escHtmlMon(s) {
 }
 
 // ════════════════════════════════════
-// 1. AJUSTES DE PANTALLA Y BUSCADOR MÓVIL
+// 0. FILTRO ANTI-OFFLINE / ANTI-BLOQUEADOS
+// ════════════════════════════════════
+var _HTTPS_HOSTS_COMPAT = [
+  'pluto.tv', 'amagi.tv', 'wurl.tv', 'akamaized.net',
+  'cloudfront.net', 'jmp2.uk', 'ottera.tv', 'tubi.io'
+];
+
+function normalizarUrlCanal(url) {
+  var u = (url || '').trim();
+  if (u.indexOf('http://') === 0) {
+    var low = u.toLowerCase();
+    for (var i = 0; i < _HTTPS_HOSTS_COMPAT.length; i++) {
+      if (low.indexOf(_HTTPS_HOSTS_COMPAT[i]) !== -1) {
+        return 'https://' + u.slice(7);
+      }
+    }
+  }
+  return u;
+}
+
+function esCanalReproducible(ch) {
+  if (!ch || !ch.url || !ch.name) return false;
+  var key = ch.id || ch.url;
+  if (canalesOcultos[key] || canalesOcultos[ch.url]) return false;
+  if (ch.vivo === false) return false;
+  if (ch.fallos && ch.fallos >= 2) return false;
+  if (canalStatus[key] && canalStatus[key].fallos >= 2) return false;
+
+  var nLow = String(ch.name).toLowerCase();
+  if (nLow.indexOf('[geo-blocked]') !== -1 ||
+      nLow.indexOf('(geo-blocked)') !== -1 ||
+      nLow.indexOf('[not 24/7]') !== -1 ||
+      nLow.indexOf('[offline]') !== -1) {
+    return false;
+  }
+
+  ch.url = normalizarUrlCanal(ch.url);
+  var uLow = ch.url.toLowerCase();
+  if (uLow.indexOf('http://') !== 0 && uLow.indexOf('https://') !== 0) return false;
+
+  if (uLow.indexOf(':8000/play/') !== -1 ||
+      uLow.indexOf(':9005/play/') !== -1 ||
+      uLow.indexOf(':2000/play/') !== -1 ||
+      uLow.indexOf(':4000/play/') !== -1 ||
+      uLow.indexOf(':2080/cdn2/') !== -1 ||
+      uLow.indexOf('token=4444') !== -1 ||
+      uLow.indexOf('megogo.xyz') !== -1 ||
+      uLow.indexOf('[cachebuster]') !== -1) {
+    return false;
+  }
+
+  // En HTTPS (GitHub Pages y APK Median), HTTP plano es bloqueado por Mixed Content
+  if (window.location && window.location.protocol === 'https:' && uLow.indexOf('http://') === 0) {
+    return false;
+  }
+
+  return true;
+}
+
+var _PAISES_PREF = {
+  MX:1, ES:1, CL:1, AR:1, CO:1, PE:1, US:1, VE:1, EC:1,
+  UY:1, PY:1, BO:1, DO:1, CR:1, GT:1, HN:1, PA:1, SV:1
+};
+
+function puntajeCanal(ch) {
+  var p = 0;
+  var u = (ch.url || '').toLowerCase();
+  if (u.indexOf('jmp2.uk') !== -1 || u.indexOf('amagi.tv') !== -1 ||
+      u.indexOf('wurl.tv') !== -1 || u.indexOf('ottera.tv') !== -1 ||
+      u.indexOf('tubi.io') !== -1 || u.indexOf('pluto.tv') !== -1 ||
+      u.indexOf('akamaized.net') !== -1 || u.indexOf('cloudfront.net') !== -1) {
+    p += 4;
+  }
+  if (ch.co && _PAISES_PREF[ch.co]) p += 2;
+  if (ch.cat === 'Novelas' || ch.cat === 'Películas' || ch.cat === 'Deportes') p += 1;
+  return p;
+}
+
+function priorizarCanales() {
+  if (!Array.isArray(allTV) || !allTV.length) return;
+  allTV.sort(function(a, b) {
+    return puntajeCanal(b) - puntajeCanal(a);
+  });
+}
+
+// ════════════════════════════════════
+// 1. AJUSTES DE PANTALLA, BUSCADOR MÓVIL Y BOTÓN OCULTAR
 // ════════════════════════════════════
 function aplicarAjustesMovil() {
   try {
-    // Bloquear zoom/desplazamiento horizontal en WebView (Median)
     var vp = document.querySelector('meta[name="viewport"]');
     if (vp) {
       vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
     }
-
-    // Evitar modo escritorio accidental en celular
-    if (window.innerWidth < 900) {
+    if (window.innerWidth <= 900) {
       document.documentElement.classList.remove('force-desktop');
     }
 
-    // Inyectar CSS móvil que fija el ancho al celular y agranda el buscador
     if (!document.getElementById('cic-mobile-fix')) {
       var st = document.createElement('style');
       st.id = 'cic-mobile-fix';
@@ -73,7 +155,6 @@ function aplicarAjustesMovil() {
       document.head.appendChild(st);
     }
 
-    // Botón limpiar (✕) dentro del buscador
     var sw  = document.querySelector('.sw');
     var inp = document.getElementById('search');
     if (sw && inp && !document.getElementById('searchClear')) {
@@ -93,6 +174,26 @@ function aplicarAjustesMovil() {
         btn.style.display = inp.value.length ? 'block' : 'none';
       });
       sw.appendChild(btn);
+    }
+
+    // Botón directo para ocultar un canal roto desde el aviso de error (#er)
+    var ebtns = document.querySelector('#er .ebtns');
+    if (ebtns && !document.getElementById('btnOcultarRoto')) {
+      var bHide = document.createElement('button');
+      bHide.id = 'btnOcultarRoto';
+      bHide.type = 'button';
+      bHide.className = 'skip';
+      bHide.textContent = '🚫 Ocultar y siguiente';
+      bHide.style.cssText = 'background:rgba(230,63,110,0.25);border:1px solid rgba(230,63,110,0.6);';
+      bHide.onclick = function() {
+        if (typeof curCh !== 'undefined' && curCh) {
+          ocultarCanalDefinitivo(curCh);
+        }
+        var er = document.getElementById('er');
+        if (er) er.classList.remove('show');
+        if (typeof nextCh === 'function') nextCh();
+      };
+      ebtns.appendChild(bHide);
     }
   } catch (e) {
     monLog('Error ajuste móvil: ' + e.message);
@@ -182,7 +283,23 @@ window.renderGrid = function() {
   }
 };
 
-// Evitar que index.html dispare 200+ descargas simultáneas o corte radios.json a los 8s
+// Cuando todas las alternativas fallan, registra el fallo para ocultarlo si persiste
+if (typeof window.showErr === 'function' && !window._showErrWrapped) {
+  window._showErrWrapped = true;
+  var _origShowErr = window.showErr;
+  window.showErr = function() {
+    var chActual = (typeof curCh !== 'undefined') ? curCh : null;
+    var intentos = (typeof intentosReemplazo !== 'undefined') ? intentosReemplazo : 0;
+    var res = _origShowErr.apply(this, arguments);
+    try {
+      if (chActual && intentos >= 3) {
+        registrarFallo(chActual);
+      }
+    } catch (e) {}
+    return res;
+  };
+}
+
 window.loadCountries      = async function() { return Promise.resolve(); };
 window.loadRadiosExternas = async function() { return Promise.resolve(); };
 window.refreshAll = function() {
@@ -193,12 +310,11 @@ window.refreshAll = function() {
   cargarRadiosJSON();
 };
 
-// Aplicar diseño y grilla inmediatamente
 aplicarAjustesMovil();
 if (typeof applyFilter === 'function') applyFilter();
 
 // ════════════════════════════════════
-// 3. ARRANQUE DE CARGA COMPLETA
+// 3. ARRANQUE DE CARGA COMPLETA Y LIMPIA
 // ════════════════════════════════════
 window.addEventListener('load', function() {
   aplicarAjustesMovil();
@@ -207,14 +323,12 @@ window.addEventListener('load', function() {
 
   setTimeout(function() {
     aplicarOcultos();
-
     cargarLite().finally(function() {
       cargarTodosLosCanales().finally(function() {
         cargarFuentesExtraTV();
       });
       cargarRadiosJSON();
     });
-
     setInterval(function() {
       cargarTodosLosCanales();
       cargarRadiosJSON();
@@ -258,8 +372,7 @@ async function cargarLite() {
   var data = await fetchConFallback('canales-lite.json', 15000);
   if (data && Array.isArray(data.canales)) {
     data.canales.forEach(function(ch) {
-      if (!ch.url || !ch.name) return;
-      if (canalesOcultos[ch.id || ch.url]) return;
+      if (!esCanalReproducible(ch)) return;
       if (urls.has(ch.url)) return;
       ch.type = ch.type || 'tv';
       allTV.push(ch);
@@ -283,6 +396,7 @@ async function cargarLite() {
   }
 
   if (total > 0 || totalR > 0) {
+    priorizarCanales();
     refrescarInterfazCompleta();
     if (typeof showToast === 'function' && total > 0) showToast('▶ ' + total + ' canales listos');
   }
@@ -291,7 +405,6 @@ async function cargarLite() {
 async function cargarTodosLosCanales() {
   if (_cargandoCanales) return;
   _cargandoCanales = true;
-
   try {
     var urls  = new Set(allTV.map(function(c){ return c.url; }));
     var total = 0;
@@ -299,22 +412,22 @@ async function cargarTodosLosCanales() {
     var data = await fetchConFallback('canales.json', 60000);
     if (data && Array.isArray(data.canales)) {
       data.canales.forEach(function(ch) {
-        if (!ch.url || !ch.name) return;
-        if (canalesOcultos[ch.id || ch.url]) return;
+        if (!esCanalReproducible(ch)) return;
         if (urls.has(ch.url)) return;
         ch.type = ch.type || 'tv';
         allTV.push(ch);
         urls.add(ch.url);
         total++;
       });
-      monLog('canales.json: +' + total + ' canales (total TV: ' + allTV.length + ')');
+      monLog('canales.json: +' + total + ' canales limpios (total TV: ' + allTV.length + ')');
     }
 
     if (total > 0) {
+      priorizarCanales();
       refrescarInterfazCompleta();
       var chload = document.getElementById('chload');
       if (chload) chload.classList.remove('show');
-      if (typeof showToast === 'function') showToast('📡 ' + allTV.length + ' canales cargados');
+      if (typeof showToast === 'function') showToast('📡 ' + allTV.length + ' canales activos');
     }
   } finally {
     _cargandoCanales = false;
@@ -323,33 +436,27 @@ async function cargarTodosLosCanales() {
 
 function cargarCanalesJSON() { return cargarTodosLosCanales(); }
 
-// Cargar fuentes extra (iptv-org completo + Pluto, Samsung, Plex, Free-TV, TDT, m3u.cl, etc.)
+// Cargar fuentes extra verificadas en vivo (filtrando bloqueados/HTTP/caídos)
 async function cargarFuentesExtraTV() {
   if (_cargandoExtras || typeof parseM3U !== 'function') return;
   _cargandoExtras = true;
-
   try {
+    var BUDDY = 'https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/';
     var fuentesTV = [
+      { url: BUDDY + 'plutotv_es.m3u',                                                    co: 'ES' },
+      { url: BUDDY + 'plutotv_mx.m3u',                                                    co: 'MX' },
+      { url: BUDDY + 'plutotv_ar.m3u',                                                    co: 'AR' },
+      { url: BUDDY + 'samsungtvplus_es.m3u',                                              co: 'ES' },
+      { url: BUDDY + 'roku_all.m3u',                                                      co: 'US' },
+      { url: BUDDY + 'tubi_all.m3u',                                                      co: 'US' },
       { url: 'https://iptv-org.github.io/iptv/languages/spa.m3u',                         co: 'INT' },
-      { url: 'https://iptv-org.github.io/iptv/index.m3u',                                 co: 'INT' },
-      { url: 'https://i.mjh.nz/PlutoTV/all.m3u8',                                         co: 'US' },
-      { url: 'https://i.mjh.nz/SamsungTVPlus/all.m3u8',                                   co: 'US' },
-      { url: 'https://i.mjh.nz/Plex/all.m3u8',                                            co: 'US' },
-      { url: 'https://i.mjh.nz/PBS/all.m3u8',                                             co: 'US' },
-      { url: 'https://i.mjh.nz/Stirr/all.m3u8',                                           co: 'US' },
       { url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8',       co: 'INT' },
       { url: 'https://www.tdtchannels.com/lists/tv.m3u8',                                 co: 'ES' },
-      { url: 'https://m3u.cl/lista.m3u',                                                  co: 'CL' },
-      { url: 'https://m3u.cl/lista/LATAM.m3u',                                            co: 'LA' },
       { url: 'https://rawcdn.githack.com/Alplox/json-teles/refs/heads/main/canales.m3u',  co: 'CL' },
-      { url: 'https://www.apsattv.com/tubi.m3u',                                          co: 'US' },
-      { url: 'https://www.apsattv.com/rakuten.m3u',                                       co: 'US' },
-      { url: 'https://www.apsattv.com/lg.m3u',                                            co: 'US' },
-      { url: 'https://www.apsattv.com/vizio.m3u',                                         co: 'US' },
-      { url: 'https://www.apsattv.com/redbox.m3u',                                        co: 'US' },
-      { url: 'https://www.apsattv.com/klowd.m3u',                                         co: 'US' },
-      { url: 'https://www.apsattv.com/distro.m3u',                                        co: 'US' },
-      { url: 'https://www.apsattv.com/xumo.m3u',                                          co: 'US' },
+      { url: 'https://m3u.cl/lista/LATAM.m3u',                                            co: 'LA' },
+      { url: BUDDY + 'plutotv_all.m3u',                                                   co: 'INT' },
+      { url: BUDDY + 'samsungtvplus_all.m3u',                                             co: 'INT' },
+      { url: 'https://iptv-org.github.io/iptv/index.m3u',                                 co: 'INT' },
     ];
 
     var urlsEx     = new Set(allTV.map(function(x){ return x.url; }));
@@ -373,8 +480,7 @@ async function cargarFuentesExtraTV() {
       resLote.forEach(function(res) {
         if (res.status === 'fulfilled' && Array.isArray(res.value)) {
           res.value.forEach(function(ch) {
-            if (!ch.url || !ch.name) return;
-            if (canalesOcultos[ch.id || ch.url]) return;
+            if (!esCanalReproducible(ch)) return;
             if (urlsEx.has(ch.url)) return;
             urlsEx.add(ch.url);
             allTV.push(ch);
@@ -385,6 +491,7 @@ async function cargarFuentesExtraTV() {
 
       if (agregadosLote > 0) {
         totalExtra += agregadosLote;
+        priorizarCanales();
         refrescarInterfazCompleta();
       }
     }
@@ -410,14 +517,11 @@ async function cargarFuentesExtraTV() {
 async function cargarRadiosJSON() {
   if (_cargandoRadios) return;
   _cargandoRadios = true;
-
   try {
     var data = await fetchConFallback('radios.json', 60000);
     if (!data || !Array.isArray(data.radios) || !data.radios.length) return;
-
     var urls  = new Set(allRadio.map(function(r){ return r.url; }));
     var antes = allRadio.length;
-
     data.radios.forEach(function(rd) {
       if (!rd.url || !rd.name) return;
       if (urls.has(rd.url)) return;
@@ -425,7 +529,6 @@ async function cargarRadiosJSON() {
       allRadio.push(rd);
       urls.add(rd.url);
     });
-
     var agregadas = allRadio.length - antes;
     if (agregadas > 0) {
       monLog(agregadas + ' radios nuevas (total Radio: ' + allRadio.length + ')');
@@ -438,13 +541,24 @@ async function cargarRadiosJSON() {
 }
 
 function aplicarOcultos() {
-  if (!Object.keys(canalesOcultos).length) return;
+  if (typeof allTV === 'undefined' || !Array.isArray(allTV)) return;
   var antes = allTV.length;
-  allTV = allTV.filter(function(c) {
-    return !canalesOcultos[c.id || c.url];
-  });
+  allTV = allTV.filter(esCanalReproducible);
   var n = antes - allTV.length;
-  if (n > 0) monLog('Ocultados ' + n + ' canales al inicio');
+  if (n > 0) monLog('Limpiados ' + n + ' canales no reproducibles/ocultos');
+}
+
+function ocultarCanalDefinitivo(ch) {
+  if (!ch) return;
+  var key = ch.id || ch.url;
+  canalesOcultos[key] = true;
+  if (ch.url) canalesOcultos[ch.url] = true;
+  allTV = allTV.filter(function(c){
+    return (c.id || c.url) !== key && c.url !== ch.url;
+  });
+  guardarStatus();
+  refrescarInterfazCompleta();
+  if (typeof showToast === 'function') showToast('🚫 Canal ocultado: ' + (ch.name || ''));
 }
 
 function registrarFallo(ch) {
@@ -453,11 +567,13 @@ function registrarFallo(ch) {
   if (!canalStatus[key]) canalStatus[key] = { fallos: 0 };
   canalStatus[key].fallos++;
   canalStatus[key].ts = Date.now();
-  monLog('Fallo ' + canalStatus[key].fallos + '/3: ' + ch.name);
-  if (canalStatus[key].fallos >= 3) {
+  monLog('Fallo ' + canalStatus[key].fallos + '/2: ' + ch.name);
+
+  if (canalStatus[key].fallos >= 2) {
     canalesOcultos[key] = true;
-    allTV = allTV.filter(function(c){ return (c.id || c.url) !== key; });
-    monLog('Canal ocultado: ' + ch.name);
+    if (ch.url) canalesOcultos[ch.url] = true;
+    allTV = allTV.filter(function(c){ return (c.id || c.url) !== key && c.url !== ch.url; });
+    monLog('Canal ocultado automáticamente: ' + ch.name);
     guardarStatus();
     buscarAlternativaFondo(ch);
     if (!window._monRenderPending) {
@@ -493,13 +609,14 @@ async function buscarAlternativaFondo(ch) {
     var candidatos = parsearM3URapido(await r.text());
     var match = candidatos.find(function(c) {
       if (!c.url || c.url === ch.url) return false;
+      if (!esCanalReproducible({ name: c.name, url: c.url })) return false;
       if (allTV.find(function(x){ return x.url === c.url; })) return false;
       var cn = c.name.toLowerCase();
       return palabras.some(function(p){ return cn.indexOf(p) !== -1; });
     });
     if (match) {
       allTV.push({ id:(ch.id||'x')+'_alt', name:ch.name, cat:ch.cat, co:ch.co, type:ch.type||'tv', logo:ch.logo||match.logo||'', url:match.url });
-      monLog('Reemplazo: ' + ch.name);
+      monLog('Reemplazo encontrado: ' + ch.name);
       refrescarInterfazCompleta();
       if (typeof showToast === 'function') showToast('✅ Canal actualizado: ' + ch.name);
     }
@@ -527,6 +644,7 @@ function guardarStatus() {
     localStorage.setItem(MON.statusKey,  JSON.stringify(canalStatus));
   } catch(e) {}
 }
+
 function monLog(msg) { console.log('[Monitor] ' + msg); }
 
 window.cicVerificarSalud  = function() { monLog('TV: ' + allTV.length + ' | Radio: ' + allRadio.length); };
