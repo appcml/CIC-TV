@@ -1,0 +1,422 @@
+#EXTM3U
+# CIC TV — Canales extra verificados en español y LATAM
+# Nuevos canales verificados (no duplican canales.json)
+
+#################### CINE Y PELÍCULAS ####################
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6a739fb3c1842722eaf5eb1f/colorLogoPNG_1788376112882.png" tvg-country="MX" group-title="movies",Stingray Época Dorada del Cine Mexicano
+https://jmp2.uk/plu-6a739fb3c1842722eaf5eb1f.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES2600004BD_20260707T050928SQUARE.png" tvg-country="ES" group-title="movies",Acción - Rakuten TV
+https://jmp2.uk/stvp-ES2600004BD
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBC40000248_20250107T024921SQUARE.png" tvg-country="ES" group-title="movies",Action Movie Channel
+https://jmp2.uk/stvp-ESBC40000248
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBC2700003T8_20241022T050457SQUARE.png" tvg-country="ES" group-title="movies",Bigtime - Películas Gratis
+https://jmp2.uk/stvp-ESBC2700003T8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES3000008O8_20241022T050508SQUARE.png" tvg-country="ES" group-title="movies",Cine Español - Rakuten TV
+https://jmp2.uk/stvp-ES3000008O8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBC2700012RP_20241022T050510SQUARE.png" tvg-country="ES" group-title="movies",Cine Feel Good – Verdi TV
+https://jmp2.uk/stvp-ESBC2700012RP
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBD800001RJ_20261110T043451SQUARE.png" tvg-country="ES" group-title="movies",Cine Friki
+https://jmp2.uk/stvp-ESBD800001RJ
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES2300005G7_20260127T040149SQUARE.png" tvg-country="ES" group-title="movies",Cine Western
+https://jmp2.uk/stvp-ES2300005G7
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES260000700_20241022T051222SQUARE.png" tvg-country="ES" group-title="movies",Comedia - Rakuten TV
+https://jmp2.uk/stvp-ES260000700
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES2600005G9_20241126T043110SQUARE.png" tvg-country="ES" group-title="movies",Crimen - Rakuten TV
+https://jmp2.uk/stvp-ES2600005G9
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES500008IU_20260901T054052SQUARE.png" tvg-country="ES" group-title="movies",FreeTV Clásico
+https://jmp2.uk/stvp-ES500008IU
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBC2700002LO_20260310T031628SQUARE.png" tvg-country="ES" group-title="movies",Grjngo - Películas Del Oeste
+https://jmp2.uk/stvp-ESBC2700002LO
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES170000433_20251013T053454SQUARE.png" tvg-country="ES" group-title="movies",NEW K-MOVIES
+https://jmp2.uk/stvp-ES170000433
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES2600003UM_20260707T051011SQUARE.png" tvg-country="ES" group-title="movies",Películas de Drama - Rakuten TV
+https://jmp2.uk/stvp-ES2600003UM
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES2600012C9_20241022T050603SQUARE.png" tvg-country="ES" group-title="movies",Películas Románticas - Rakuten TV
+https://jmp2.uk/stvp-ES2600012C9
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES2600013H4_20241022T050605SQUARE.png" tvg-country="ES" group-title="movies",Películas Top - Rakuten TV
+https://jmp2.uk/stvp-ES2600013H4
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBD80000288_20260915T035850SQUARE.png" tvg-country="ES" group-title="movies",Runtime Acción
+https://jmp2.uk/stvp-ESBD80000288
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES2200003DA_20261110T043528SQUARE.png" tvg-country="ES" group-title="movies",Runtime Clásicos
+https://jmp2.uk/stvp-ES2200003DA
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBD8000033W_20250722T005652SQUARE.png" tvg-country="ES" group-title="movies",Runtime Comedia
+https://jmp2.uk/stvp-ESBD8000033W
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES500004NO_20250408T021816SQUARE.png" tvg-country="ES" group-title="movies",Sci-Fi - Rakuten TV
+https://jmp2.uk/stvp-ES500004NO
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES200041FT_20261201T052759SQUARE.png" tvg-country="ES" group-title="movies",Series K COMEDIA ROMÁNTICA
+https://jmp2.uk/stvp-ES200041FT
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES4100002WB_20261102T070300SQUARE.png" tvg-country="ES" group-title="movies",Thrillers - Rakuten TV
+https://jmp2.uk/stvp-ES4100002WB
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES1600004JV_20250819T033248SQUARE.png" tvg-country="ES" group-title="movies",Todo Crimen
+https://jmp2.uk/stvp-ES1600004JV
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US19000247F_20260707T035852SQUARE.png" tvg-country="US" group-title="movies",Lifetime Cine Selecto
+https://jmp2.uk/stvp-US19000247F
+
+#EXTINF:-1 tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/624f67e783acee9909159694148f04bc/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1790370179333_FreTV-Terror-HUD_260x147.png" tvg-country="MX" group-title="movies",FreeTV Terror
+https://jmp2.uk/rok-624f67e783acee9909159694148f04bc.m3u8
+
+#EXTINF:-1 tvg-logo="https://canvas-lb.tubitv.com/opts/9OVEbAJcKG4LlA==/f19b2e05-e9f9-402a-89bb-955a1559d984/CHgQeDoFMS4xLjlAAQ==" tvg-country="MX" group-title="movies",Cine EstrellaTV
+https://live-manifest.production-public.tubi.io/live/3900e8be-5992-4e76-9d58-9f858bee83a2/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://canvas-lb.tubitv.com/opts/XVod67K_ugYtJw==/0e4ed995-2f32-48bb-a0f5-c0082c66f37e/CHgQeDoFMS4xLjlAAQ==" tvg-country="MX" group-title="movies",Classic Cinema
+https://live-manifest.production-public.tubi.io/live/c9a11be6-98bc-4a1b-a8f0-6236bffa7286/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/b015fcbafb496320954672321e746f8a/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1758347842585_LOGO_Todocine_Roku_HUD-verticalRoxannaTork.png" tvg-country="MX" group-title="movies",Todo Cine
+https://jmp2.uk/rok-b015fcbafb496320954672321e746f8a.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES300006QJ_20260707T051040SQUARE.png" tvg-country="ES" group-title="movies",Sony One Hits Acción
+https://jmp2.uk/stvp-ES300006QJ
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES300007KS_20261201T052804SQUARE.png" tvg-country="ES" group-title="movies",Sony One Hits Comedia
+https://jmp2.uk/stvp-ES300007KS
+
+#################### SERIES ####################
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6a0c25d1c3b9403659196293/colorLogoPNG_1780923463926.png" tvg-country="ES" group-title="series",Terapia con Charlie
+https://jmp2.uk/plu-6a0c25d1c3b9403659196293.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6aa2faa150694e8e54750880/colorLogoPNG_1789066693028.png" tvg-country="MX" group-title="series",The King of Queens
+https://jmp2.uk/plu-6aa2faa150694e8e54750880.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/60d3574e97f10800078455de/colorLogoPNG_1792573918778.png" tvg-country="ES" group-title="series",Doctor Who
+https://jmp2.uk/plu-60d3574e97f10800078455de.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6a43d63071cbfff7dca61d23/colorLogoPNG_1789631429620.png" tvg-country="ES" group-title="series",Los Misteriosos asesinatos de Miss Fisher
+https://jmp2.uk/plu-6a43d63071cbfff7dca61d23.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/67c7249be979b84e78ca43ff/colorLogoPNG_1775051096047.png" tvg-country="ES" group-title="series",Los Mosqueteros
+https://jmp2.uk/plu-67c7249be979b84e78ca43ff.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/65662c1357fe4a00086b3eb1/colorLogoPNG_1790011926686.png" tvg-country="MX" group-title="series",Pluto TV Series de Aventura y Fantasía
+https://jmp2.uk/plu-65662c1357fe4a00086b3eb1.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES400002P5_20261124T072646SQUARE.png" tvg-country="ES" group-title="series",Cuéntame cómo pasó
+https://jmp2.uk/stvp-ES400002P5
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES200040YF_20260127T040143SQUARE.png" tvg-country="ES" group-title="series",Series K DRAMA
+https://jmp2.uk/stvp-ES200040YF
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES300005EL_20261026T043223SQUARE.png" tvg-country="ES" group-title="series",Sony One The Blacklist
+https://jmp2.uk/stvp-ES300005EL
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES300003D4_20260421T123722SQUARE.png" tvg-country="ES" group-title="series",Sony One Éxitos
+https://jmp2.uk/stvp-ES300003D4
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/5f1aa7aab66c76000790ee7e/colorLogoPNG.png" tvg-country="ES" group-title="series",Big Time Rush
+https://jmp2.uk/plu-5f1aa7aab66c76000790ee7e.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6964d2179ba4ac18051a18ce/colorLogoPNG_1777976845815.png" tvg-country="ES" group-title="series",Léo Mattéï: Brigada de protección
+https://jmp2.uk/plu-6964d2179ba4ac18051a18ce.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6a43d3bae0c1a33841302952/colorLogoPNG_1786017565906.png" tvg-country="ES" group-title="series",Noche y día
+https://jmp2.uk/plu-6a43d3bae0c1a33841302952.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/697c9bc2a7ce9d5a3d83504a/colorLogoPNG_1771861519995.png" tvg-country="MX" group-title="series",Dr. G
+https://jmp2.uk/plu-697c9bc2a7ce9d5a3d83504a.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6aa960fa5532ad57085cf7e4/colorLogoPNG_1790087436804.png" tvg-country="MX" group-title="series",La Niñera
+https://jmp2.uk/plu-6aa960fa5532ad57085cf7e4.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES30000145_20260421T123717SQUARE.png" tvg-country="ES" group-title="series",Sony One Series Comedia
+https://jmp2.uk/stvp-ES30000145
+
+#################### DEPORTES ####################
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6793ac47f5c74bff95d18a99/colorLogoPNG_1793609335793.png" tvg-country="ES" group-title="sports",Barça 24H
+https://jmp2.uk/plu-6793ac47f5c74bff95d18a99.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/696e02423b9ce349c90edef9/colorLogoPNG_1770892063713.png" tvg-country="ES" group-title="sports",Rally TV
+https://jmp2.uk/plu-696e02423b9ce349c90edef9.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6a43c8e19d516ba88f728627/colorLogoPNG_1782827298629.png" tvg-country="ES" group-title="sports",Tennis Channel
+https://jmp2.uk/plu-6a43c8e19d516ba88f728627.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES31000013F_20260324T034829SQUARE.png" tvg-country="ES" group-title="sports",INTER 24/7
+https://jmp2.uk/stvp-ES31000013F
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES30000091V_20241022T050555SQUARE.png" tvg-country="ES" group-title="sports",MyPadel TV
+https://jmp2.uk/stvp-ES30000091V
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES51000017V_20260120T031334SQUARE.png" tvg-country="ES" group-title="sports",Rally.TV FAST+
+https://jmp2.uk/stvp-ES51000017V
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES4300004JP_20260120T031337SQUARE.png" tvg-country="ES" group-title="sports",Rugby Challenge
+https://jmp2.uk/stvp-ES4300004JP
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES3400002PY_20250121T012834SQUARE.png" tvg-country="ES" group-title="sports",Surf Channel
+https://jmp2.uk/stvp-ES3400002PY
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD1700016X9_20261006T051008SQUARE.png" tvg-country="US" group-title="sports",ViX Deportes 24/7
+https://jmp2.uk/stvp-USBD1700016X9
+
+#EXTINF:-1 tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/b3c06fdf730b2bc048507d096111d6c5/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1787946349723_DETV_260x147_01_horizontal_DB_1CW_.png" tvg-country="MX" group-title="sports",DEPORTES ESTRELLATV
+https://jmp2.uk/rok-b3c06fdf730b2bc048507d096111d6c5.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA46000098X_20260421T140809SQUARE.png" tvg-country="MX" group-title="sports",CG MMA En Español
+https://jmp2.uk/stvp-CA46000098X
+
+#################### NOTICIAS ####################
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/66c45c0de7f5e80008b82005/colorLogoPNG_1775159727857.png" tvg-country="ES" group-title="news",CNN Headlines International
+https://jmp2.uk/plu-66c45c0de7f5e80008b82005.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES34000039I_20260622T063630SQUARE.png" tvg-country="ES" group-title="news",CNN en Español
+https://jmp2.uk/stvp-ES34000039I
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES1300001QC_20250902T003627SQUARE.png" tvg-country="ES" group-title="news",DW
+https://jmp2.uk/stvp-ES1300001QC
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES260000968_20260707T050947SQUARE.png" tvg-country="ES" group-title="news",Euronews EN DIRECTO
+https://jmp2.uk/stvp-ES260000968
+
+#EXTINF:-1 tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/46eb1feb60da2bc45bee66f313b564de/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1773259750272_Azteca_Noticias_260x147_ef.png" tvg-country="MX" group-title="news",Azteca Noticias
+https://jmp2.uk/rok-46eb1feb60da2bc45bee66f313b564de.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/noticiasCEX/picture?width=200&height=200" tvg-country="ES" group-title="news",EXN24 (Extremadura Noticias)
+https://dsdhx5k1zli7y.cloudfront.net/wct-73d928aa-5bc9-408c-97c6-61d898009440/continuous/41fa7b5f-29f3-4b34-8dee-a68fa27a7080/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/cnninternational/picture?width=200&height=200" tvg-country="ES" group-title="news",CNN Internacional
+https://ds2c506obo7m8.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-7zjq3tdqasbg8/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/NoticiasRCN/picture?width=200&height=200" tvg-country="CO" group-title="news",Noticias RCN Colombia
+https://aka-live1050.delivery.roku.com/63a55317-8cde-4c4a-9a5f-3e6a97ae7c9e/t2-origin/out/v1/live.m3u8
+
+#################### INFANTIL Y FAMILIA ####################
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/69fc906b90dc413f536059a1/colorLogoPNG_1780583615660.png" tvg-country="ES" group-title="kids",H2O & Friends
+https://jmp2.uk/plu-69fc906b90dc413f536059a1.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/68e8fe3bcba140ddfe903677/colorLogoPNG_1761210192673.png" tvg-country="ES" group-title="kids",Monster High
+https://jmp2.uk/plu-68e8fe3bcba140ddfe903677.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6a31544f2c1c785c1138dbb1/colorLogoPNG_1781617788564.png" tvg-country="ES" group-title="kids",Mr. Bean
+https://jmp2.uk/plu-6a31544f2c1c785c1138dbb1.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6a0c25fe09705ebdf7e4599a/colorLogoPNG_1780925919473.png" tvg-country="ES" group-title="kids",Pippi Calzaslargas
+https://jmp2.uk/plu-6a0c25fe09705ebdf7e4599a.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/656e28a2954b020008ed133a/colorLogoPNG.png" tvg-country="MX" group-title="kids",Dora La Exploradora
+https://jmp2.uk/plu-656e28a2954b020008ed133a.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6495c6ad115d060008bf6b52/colorLogoPNG_1790867210933.png" tvg-country="MX" group-title="kids",PAW Patrol Patrulla de Cachorros
+https://jmp2.uk/plu-6495c6ad115d060008bf6b52.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBA33000262Z_20250307T152119SQUARE.png" tvg-country="ES" group-title="kids",Bob Esponja
+https://jmp2.uk/stvp-ESBA33000262Z
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES4400005EJ_20251209T004308SQUARE.png" tvg-country="ES" group-title="kids",Cry Babies
+https://jmp2.uk/stvp-ES4400005EJ
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBD3200002V5_20250307T152147SQUARE.png" tvg-country="ES" group-title="kids",La Abeja Maya
+https://jmp2.uk/stvp-ESBD3200002V5
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES4400001N3_20260421T125609SQUARE.png" tvg-country="ES" group-title="kids",Las 3 Mellizas
+https://jmp2.uk/stvp-ES4400001N3
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES2100002BU_20260901T054127SQUARE.png" tvg-country="ES" group-title="kids",Pingu
+https://jmp2.uk/stvp-ES2100002BU
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBC3900004ED_20250211T014050SQUARE.png" tvg-country="ES" group-title="kids",Pocoyó
+https://jmp2.uk/stvp-ESBC3900004ED
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBD2300003S5_20251013T053506SQUARE.png" tvg-country="ES" group-title="kids",Rabbids : La invasion
+https://jmp2.uk/stvp-ESBD2300003S5
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBD5100001G0_20250729T045047SQUARE.png" tvg-country="ES" group-title="kids",SuperToons TV
+https://jmp2.uk/stvp-ESBD5100001G0
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US39000177S_20260727T081440SQUARE.png" tvg-country="US" group-title="kids",Nick en Español
+https://jmp2.uk/stvp-US39000177S
+
+#################### ANIME ####################
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES300029LP_20250326T013525SQUARE.png" tvg-country="ES" group-title="anime",Anime Visión
+https://jmp2.uk/stvp-ES300029LP
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES3000288I_20250326T013528SQUARE.png" tvg-country="ES" group-title="anime",Anime Visión Classics
+https://jmp2.uk/stvp-ES3000288I
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/695fd9f0b7aaee65cc031463/colorLogoPNG_1794561074054.png" tvg-country="ES" group-title="anime",Slam Dunk
+https://jmp2.uk/plu-695fd9f0b7aaee65cc031463.m3u8
+
+#################### DOCUMENTALES Y CULTURA ####################
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES33000025N_20250715T004330SQUARE.png" tvg-country="ES" group-title="documentary",Crimen & Historia
+https://jmp2.uk/stvp-ES33000025N
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES3300001MC_20241210T052636SQUARE.png" tvg-country="ES" group-title="documentary",Crimenes Reales
+https://jmp2.uk/stvp-ES3300001MC
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES1800005H2_20261006T033919SQUARE.png" tvg-country="ES" group-title="documentary",BBC Historia
+https://jmp2.uk/stvp-ES1800005H2
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES12000024R_20261026T043153SQUARE.png" tvg-country="ES" group-title="documentary",Historia y Vida
+https://jmp2.uk/stvp-ES12000024R
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES2800002MM_20251013T053451SQUARE.png" tvg-country="ES" group-title="documentary",Mayday: Catástrofe Aérea
+https://jmp2.uk/stvp-ES2800002MM
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES1600003FF_20260421T125606SQUARE.png" tvg-country="ES" group-title="documentary",Planeta Salvaje
+https://jmp2.uk/stvp-ES1600003FF
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES3100002GL_20261026T043232SQUARE.png" tvg-country="ES" group-title="documentary",Terra Mater Wild
+https://jmp2.uk/stvp-ES3100002GL
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES300033TI_20250805T005128SQUARE.png" tvg-country="ES" group-title="documentary",Viajes & Sabores
+https://jmp2.uk/stvp-ES300033TI
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/MexicoTravelChannelTV/picture?width=200&height=200" tvg-country="MX" group-title="documentary",México Travel Channel
+https://5ca9af4645e15.streamlock.net/mexicotravel/videomexicotravel/playlist.m3u8
+
+#################### COCINA ####################
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES33000079W_20260721T035618SQUARE.png" tvg-country="ES" group-title="cooking",RTVE Cocina
+https://jmp2.uk/stvp-ES33000079W
+
+#EXTINF:-1 tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/37ac7c2cc65f7fff8199119c422f7744/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1787161944895_iron_chef_en_espanol_logo_hud.png" tvg-country="MX" group-title="cooking",Iron Chef en español
+https://jmp2.uk/rok-37ac7c2cc65f7fff8199119c422f7744.m3u8
+
+#################### MÚSICA TV ####################
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6a73b9032cf3064bdf7d3b4e/colorLogoPNG_1788558035360.png" tvg-country="MX" group-title="music",Stingray Pop Mexicano 80's
+https://jmp2.uk/plu-6a73b9032cf3064bdf7d3b4e.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6a73b8f1744143378ce88eae/colorLogoPNG_1788376177458.png" tvg-country="MX" group-title="music",Stingray Éxitos Regional Mexicano
+https://jmp2.uk/plu-6a73b8f1744143378ce88eae.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBD2300004Y7_20241022T051039SQUARE.png" tvg-country="ES" group-title="music",Sol Música
+https://jmp2.uk/stvp-ESBD2300004Y7
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBC2100002LV_20260707T051048SQUARE.png" tvg-country="ES" group-title="music",Vevo Latino
+https://jmp2.uk/stvp-ESBC2100002LV
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBC2100001IU_20241022T051146SQUARE.png" tvg-country="ES" group-title="music",Vevo Pop
+https://jmp2.uk/stvp-ESBC2100001IU
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBD230000289_20250513T005434SQUARE.png" tvg-country="ES" group-title="music",Vevo Retro
+https://jmp2.uk/stvp-ESBD230000289
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/molahitstv/picture?width=200&height=200" tvg-country="ES" group-title="music",Molahits TV España
+https://ventdelnord.tv:8080/mola/directe.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3300007PB_20260421T141851SQUARE.png" tvg-country="US" group-title="music",XITE Nuevo Latino
+https://jmp2.uk/stvp-USBD3300007PB
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3300010L9_20260421T141854SQUARE.png" tvg-country="US" group-title="music",XITE Siempre Latino
+https://jmp2.uk/stvp-USBD3300010L9
+
+#################### ENTRETENIMIENTO Y VARIEDAD ####################
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/699763d184235f26d5056002/colorLogoPNG_1773231206751.png" tvg-country="MX" group-title="entertainment",Enchufe.TV
+https://jmp2.uk/plu-699763d184235f26d5056002.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6a904349f9b764ea89e9a92a/colorLogoPNG_1790171616604.png" tvg-country="MX" group-title="entertainment",Pluto TV Series de Terror y Suspenso
+https://jmp2.uk/plu-6a904349f9b764ea89e9a92a.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBC2700011AZ_20241022T050514SQUARE.png" tvg-country="ES" group-title="entertainment",Cines Verdi TV
+https://jmp2.uk/stvp-ESBC2700011AZ
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES1600006S8_20260721T035558SQUARE.png" tvg-country="ES" group-title="entertainment",LOL España
+https://jmp2.uk/stvp-ES1600006S8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES2800001G7_20250624T022314SQUARE.png" tvg-country="ES" group-title="entertainment",Planeta de Cine
+https://jmp2.uk/stvp-ES2800001G7
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/dw.espanol/picture?width=200&height=200" tvg-country="DE" group-title="entertainment",DW Alemania
+https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/69c51060ed1b1f1acb5092dc/colorLogoPNG_1778483817519.png" tvg-country="ES" group-title="entertainment",Alaska y Mario
+https://jmp2.uk/plu-69c51060ed1b1f1acb5092dc.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/697a33faf5c44526a1271d55/colorLogoPNG_1770305660204.png" tvg-country="ES" group-title="entertainment",Top Gear: Celebrities
+https://jmp2.uk/plu-697a33faf5c44526a1271d55.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/69fcdc73488e575cff213adc/colorLogoPNG_1778601459828.png" tvg-country="MX" group-title="entertainment",Hermanos a la Obra
+https://jmp2.uk/plu-69fcdc73488e575cff213adc.m3u8
+
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/69fcaaa1853a01a827bcd056/colorLogoPNG_1778856115341.png" tvg-country="MX" group-title="entertainment",I Shouldn't Be Alive
+https://jmp2.uk/plu-69fcaaa1853a01a827bcd056.m3u8
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBA3300033PL_20241022T050532SQUARE.png" tvg-country="ES" group-title="entertainment",Encantador de Perros
+https://jmp2.uk/stvp-ESBA3300033PL
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES4400002LI_20260707T050954SQUARE.png" tvg-country="ES" group-title="entertainment",Mi Casa
+https://jmp2.uk/stvp-ES4400002LI
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES3300004P0_20250819T033238SQUARE.png" tvg-country="ES" group-title="entertainment",RTVE Saber y Ganar
+https://jmp2.uk/stvp-ES3300004P0
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES300004C9_20260528T055651SQUARE.png" tvg-country="ES" group-title="entertainment",Sony One Shark Tank
+https://jmp2.uk/stvp-ES300004C9
+
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ES300030ZT_20261013T054835SQUARE.png" tvg-country="ES" group-title="entertainment",Telemadrid
+https://jmp2.uk/stvp-ES300030ZT
+
+#EXTINF:-1 tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/c5c6a54fbd0328b108453e2537b7eee1/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1774999084418_CMIX_Info_Hud_Log_260x147.png" tvg-country="CO" group-title="entertainment",Caracol Mix
+https://jmp2.uk/rok-c5c6a54fbd0328b108453e2537b7eee1.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/CRTVG/picture?width=200&height=200" tvg-country="ES" group-title="entertainment",TVG
+https://crtvg-europa.flumotion.cloud/playlist_dvr.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/CRTVG/picture?width=200&height=200" tvg-country="ES" group-title="entertainment",TVG 2
+https://crtvg-tvg2.flumotion.cloud/playlist_dvr.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/tveInternacional/picture?width=200&height=200" tvg-country="ES" group-title="entertainment",TVE Internacional Europa
+https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/tvei_eu_main_dvr_1080.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/STARTVEInternacional/picture?width=200&height=200" tvg-country="ES" group-title="entertainment",Star TVE Europa
+https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/star_main_dvr_1080.m3u8
+
+#EXTINF:-1 tvg-logo="https://pbs.twimg.com/profile_images/1269286508625891328/rVes9BS__200x200.png" tvg-country="ES" group-title="entertainment",TV3 CAT
+https://directes3-tv-int.3catdirectes.cat/live-content/tvi-hls/master.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/EstrellaTVNetwork/picture?width=200&height=200" tvg-country="US" group-title="entertainment",Estrella TV USA
+https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00567-estrellamedia-estrellatv-estrellamedia/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/CANALONCETV/picture?width=200&height=200" tvg-country="MX" group-title="entertainment",Canal Once México
+https://vivo.canaloncelive.tv/secureoncedos/oncedigital/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/quierotvGDL/picture?width=200&height=200" tvg-country="MX" group-title="entertainment",Quiero TV México
+https://stream.ontvmx.com/ontv/ghxTYEQmKkB2UJyVuW/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/TelepacificoTV/picture?width=200&height=200" tvg-country="CO" group-title="entertainment",Telepacífico Colombia
+https://live-edge-par-1.cdn.enetres.net/6E5C615AA5FF4123ACAF0DAB57B7B8DC021/live-telepacifico/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://pbs.twimg.com/profile_images/1962545090485784576/uXP9DhVk_200x200.jpg" tvg-country="EC" group-title="entertainment",Ecuador TV
+https://video-eu1.streamerr.co/hls/s64029a8fdf/live.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/canal6hn/picture?width=200&height=200" tvg-country="HN" group-title="entertainment",Canal 6 Honduras
+https://video.dataserv.cc:3910/live/canal6honduraslive.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/WTVNicaraguacanal20/picture?width=200&height=200" tvg-country="NI" group-title="entertainment",WTV Nicaragua
+https://cloudvideo.servers10.com:8081/8130/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://graph.facebook.com/tveInternacional/picture?width=200&height=200" tvg-country="ES" group-title="entertainment",TVE Internacional Asia y Pacífico GEO
+https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/tvei_asia_main_dvr_1080.m3u8
+
+#EXTINF:-1 tvg-logo="https://pbs.twimg.com/profile_images/851530148998520833/lnGsJSwt_200x200.jpg" tvg-country="US" group-title="entertainment",Miami TV Gold
+https://8f4cbe9fa8d44aa3bfd4283527a9effd.mediatailor.us-east-2.amazonaws.com/v1/master/c3d3fd1c31fa281b88eab2cd253e2ca576b6628b/fast_gold/playlist.m3u8
