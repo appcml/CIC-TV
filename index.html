@@ -499,12 +499,12 @@ body.is-fullscreen .fs-exit{display:block !important}
 html.force-desktop aside { display: flex !important; }
 html.force-desktop :root { --sidebar: 220px !important; }
 html.force-desktop .ch-side { display: flex !important; width: 180px !important; }
-html.force-desktop .player-zone { height: clamp(160px, 28vh, 260px) !important; flex-direction: row !important; }
-html.force-desktop .player-col { flex: 1 !important; width: auto !important; }
-html.force-desktop .video-ratio { position: relative !important; padding-bottom: 42% !important; height: 0 !important; overflow: visible !important; }
-html.force-desktop .video-ratio video { position: absolute !important; top: 0; left: 0; width: 100% !important; height: calc(85% + 44px) !important; object-fit: contain; }
+html.force-desktop .player-zone { height: clamp(180px, 32vh, 280px) !important; flex-direction: row !important; overflow: hidden !important; flex-shrink: 0 !important; }
+html.force-desktop .player-col { flex: 1 !important; width: auto !important; height: 100% !important; max-height: none !important; min-height: 0 !important; overflow: hidden !important; }
+html.force-desktop .video-ratio { position: relative !important; flex: 1 !important; height: auto !important; min-height: 0 !important; padding-bottom: 0 !important; overflow: hidden !important; }
+html.force-desktop .video-ratio video { position: absolute !important; top: 0; left: 0; width: 100% !important; height: 100% !important; object-fit: contain; }
 html.force-desktop .body { flex-direction: row !important; }
-html.force-desktop .bottom-zone { flex-direction: row !important; }
+html.force-desktop .bottom-zone { flex-direction: column !important; }
 html.force-desktop .mode-tabs { display: none !important; }
 html.force-desktop .grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)) !important; }
 html.force-desktop #ad-desktop { display: none !important; }
@@ -646,6 +646,8 @@ setTimeout(_hideSplash, 5000);
     <button class="hbt" onclick="showFavs()" title="Ver mis favoritos">⭐</button>
     <button class="hbt on" id="hbt-tv" onclick="setMode('tv')">📺 TV <span id="cnt-tv-hdr">0</span></button>
     <button class="hbt" id="hbt-radio" onclick="setMode('radio')">📻 Radio <span id="cnt-radio-hdr">0</span></button>
+    <button class="hbt" id="hbt-movies" onclick="setMode('movies')">🎬 Cine <span id="cnt-movies-hdr"></span></button>
+    <button class="hbt" id="hbt-series" onclick="setMode('series')">🎞 Series <span id="cnt-series-hdr"></span></button>
     <button class="hbt" onclick="refreshAll()" title="Actualizar canales">↻</button>
     <button class="hbt" onclick="descargarM3U()" title="Descargar lista M3U para VLC/IPTV" style="font-size:14px;">⬇</button>
   </div>
@@ -658,6 +660,8 @@ setTimeout(_hideSplash, 5000);
   <div class="sl">Modo</div>
   <button class="cb active" id="sb-tv" onclick="setMode('tv')"><span class="ic">📺</span>TV<span class="ct" id="cn-tv">0</span></button>
   <button class="cb" id="sb-radio" onclick="setMode('radio')"><span class="ic">📻</span>Radio<span class="ct" id="cn-radio">0</span></button>
+  <button class="cb" id="sb-movies" onclick="setMode('movies')"><span class="ic">🎬</span>Películas<span class="ct" id="cn-movies">1830</span></button>
+  <button class="cb" id="sb-series" onclick="setMode('series')"><span class="ic">🎞</span>Series<span class="ct" id="cn-series">1823</span></button>
   <button class="cb" onclick="showFavs()"><span class="ic">⭐</span>Favoritos<span class="ct" id="cn-fav">0</span></button>
   <div class="sl" id="cat-label">Categorías TV</div>
   <button class="cb active" id="cat-all" onclick="setCat('all',this)"><span class="ic">📋</span>Todos<span class="ct" id="cn-all">0</span></button>
@@ -698,7 +702,7 @@ setTimeout(_hideSplash, 5000);
     <!-- PLAYER -->
     <div class="player-col">
       <div class="video-ratio" id="vr">
-        <video id="vp" playsinline webkit-playsinline preload="none" controls></video>
+        <video id="vp" playsinline webkit-playsinline preload="none" controls poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%2305050a'/%3E%3C/svg%3E"></video>
         <div class="pp" id="pp"><div class="bi">📺</div><p>Selecciona un canal</p></div>
         <div class="ld" id="ld"><div class="sp"></div></div>
         <div class="er" id="er">
@@ -774,8 +778,10 @@ setTimeout(_hideSplash, 5000);
   <!-- ZONA INFERIOR (solo móvil) -->
   <div class="bottom-zone">
     <div class="mode-tabs">
-      <button class="mtab active" id="tab-tv" onclick="setMode('tv')">📺 TV en Vivo</button>
+      <button class="mtab active" id="tab-tv" onclick="setMode('tv')">📺 TV</button>
       <button class="mtab rtab" id="tab-radio" onclick="setMode('radio')">📻 Radio</button>
+      <button class="mtab" id="tab-movies" onclick="setMode('movies')">🎬 Películas</button>
+      <button class="mtab" id="tab-series" onclick="setMode('series')">🎞 Series</button>
     </div>
     <div class="fbar-wrap">
       <div class="fbar" id="fbar">
@@ -1424,6 +1430,19 @@ function mkChip(text, active) {
 // FILTROS Y NAVEGACIÓN
 // ═══════════════════════════════════════════════════════════════════════
 function setMode(mode) {
+  if (mode === 'movies' || mode === 'series') {
+    if (window.CICCatalogo && typeof window.CICCatalogo.activar === 'function') {
+      window.CICCatalogo.activar(mode);
+    } else {
+      showToast('⏳ Cargando catálogo...');
+    }
+    return;
+  }
+
+  if (window.CICCatalogo && typeof window.CICCatalogo.salir === 'function') {
+    window.CICCatalogo.salir();
+  }
+
   curMode    = mode;
   curCat     = 'all';
   curCountry = 'all';
@@ -1482,6 +1501,10 @@ function setCountry(co, btn) {
 
 function doSearch() {
   var val = g('search').value.toLowerCase().trim();
+  if (window.CICCatalogo && window.CICCatalogo.estaActivo()) {
+    window.CICCatalogo.buscar(val);
+    return;
+  }
   isFavMode = false;
 
   if (!val) {
@@ -1919,92 +1942,170 @@ document.getElementById('chSideList').addEventListener('scroll', updateSidePos, 
 // ═══════════════════════════════════════════════════════════════════════
 // PLAYER — REPRODUCCIÓN DE VIDEO CON AUTOPLAY INTELIGENTE
 // ═══════════════════════════════════════════════════════════════════════
+// Helper auxiliar: convierte HTTP -> HTTPS y valida accesibilidad con fetch + timeout
+async function resolverUrlCanal(url, timeoutMs) {
+  var original = String(url || '').trim();
+  if (!original) return original;
+  if (typeof window.convertirYValidarHttps === 'function') {
+    var r = await window.convertirYValidarHttps(original, timeoutMs || 4000);
+    return r && r.url ? r.url : original;
+  }
+  if (/^http:\/\//i.test(original) && !/^http:\/\/\d+\.\d+\.\d+\.\d+/i.test(original)) {
+    var httpsUrl = 'https://' + original.slice(7);
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, timeoutMs || 4000);
+    try {
+      var res = await fetch(httpsUrl, {
+        method: 'GET',
+        mode: 'cors',
+        cache: 'no-store',
+        headers: { 'Range': 'bytes=0-1024' },
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      clearTimeout(timer);
+      if (res && (res.ok || res.status === 206)) return httpsUrl;
+    } catch(e) {
+      clearTimeout(timer);
+      try {
+        var ctrl2 = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer2 = setTimeout(function(){ if (ctrl2) ctrl2.abort(); }, timeoutMs || 3500);
+        var res2 = await fetch(httpsUrl, {
+          method: 'GET',
+          mode: 'no-cors',
+          cache: 'no-store',
+          signal: ctrl2 ? ctrl2.signal : undefined
+        });
+        clearTimeout(timer2);
+        if (res2 && res2.type === 'opaque') return httpsUrl;
+      } catch(e2) {}
+    }
+  }
+  return original;
+}
+window.resolverUrlCanal = resolverUrlCanal;
+
+var _playSeqId = 0;
+
 function playVideo(ch) {
+  if (!ch || !ch.url) return;
+  var mySeq = ++_playSeqId;
+
   g('pp').classList.add('hide');
   g('er').classList.remove('show');
   g('ld').classList.add('show');
   clearTimeout(errTimer);
-  errTimer = setTimeout(function(){ if (g('ld').classList.contains('show')) showErr(); }, 15000);
+  errTimer = setTimeout(function(){ if (mySeq === _playSeqId && g('ld').classList.contains('show')) showErr(); }, 18000);
 
   var v = g('vp');
   if (hlsObj) { hlsObj.destroy(); hlsObj = null; }
   v.src = ''; v.load();
 
-  if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-    hlsObj = new Hls({
-      enableWorker: true, 
-      lowLatencyMode: true, 
-      startLevel: -1,
-      autoStartLoad: true
-    });
-    hlsObj.loadSource(ch.url);
-    hlsObj.attachMedia(v);
-    hlsObj.on(Hls.Events.MANIFEST_PARSED, function() {
-      clearTimeout(errTimer);
-      g('ld').classList.remove('show');
-      
-      // ═══════════════════════════════════════
-      // ESTRATEGIA AUTOPLAY INTELIGENTE
-      // ═══════════════════════════════════════
-      // Si el usuario YA interactuó antes → sonido directo
-      // Si es primera vez → muteado + indicador sutil
-      // ═══════════════════════════════════════
-      if (audioDesbloqueado) {
-        v.muted = false;
-        v.volume = 1;
-      } else {
-        v.muted = true;
-      }
-      
-      var playPromise = v.play();
-      if (playPromise !== undefined) {
-        playPromise.then(function() {
-          // Video reproduciéndose
-          if (!audioDesbloqueado) {
-            // Primera vez: mostrar indicador sutil
-            mostrarIndicadorSonido(v);
-          }
-        }).catch(function(err) {
-          console.log('Autoplay bloqueado:', err);
-          // Intentar muteado como fallback
+  function iniciarConUrl(streamUrl) {
+    if (mySeq !== _playSeqId) return;
+    ch.url = streamUrl;
+    ch._urlActual = streamUrl;
+
+    var esVideoDirecto = (ch.isHls === false) || /\.(mp4|webm|mkv|mov)(\?|#|$)/i.test(streamUrl);
+    if (esVideoDirecto) {
+      v.src = streamUrl;
+      v.load();
+      if (audioDesbloqueado) { v.muted = false; v.volume = 1; } else { v.muted = true; }
+      var dp = v.play();
+      if (dp !== undefined) {
+        dp.then(function() {
+          clearTimeout(errTimer);
+          g('ld').classList.remove('show');
+          if (!audioDesbloqueado) mostrarIndicadorSonido(v);
+        }).catch(function() {
           v.muted = true;
           v.play().then(function() {
-            mostrarIndicadorSonido(v);
-          }).catch(function(){});
-        });
-      }
-    });
-    hlsObj.on(Hls.Events.ERROR, function(_, d) {
-      if (d.fatal) {
-        // Intentar URL alternativa si existe
-        var urlsAlt = ch.urls || [];
-        var urlActual = ch._urlActual || ch.url;
-        var idxAlt = urlsAlt.indexOf(urlActual);
-        var siguienteUrl = urlsAlt[idxAlt + 1];
-        if (siguienteUrl && siguienteUrl !== urlActual) {
-          monLog && monLog('Probando URL alternativa: ' + siguienteUrl.slice(0, 50));
-          ch._urlActual = siguienteUrl;
-          if (hlsObj) { hlsObj.destroy(); hlsObj = null; }
-          var vAlt = g('vp');
-          var hAlt = new Hls({enableWorker:true, lowLatencyMode:true, startLevel:-1});
-          hlsObj = hAlt;
-          hAlt.loadSource(siguienteUrl);
-          hAlt.attachMedia(vAlt);
-          hAlt.on(Hls.Events.MANIFEST_PARSED, function() {
             clearTimeout(errTimer);
             g('ld').classList.remove('show');
-            vAlt.play().catch(function(){});
-          });
-          hAlt.on(Hls.Events.ERROR, function(_, d2) { if (d2.fatal) tryNative(vAlt, siguienteUrl); });
-        } else {
-          tryNative(v, ch.url);
-        }
+            mostrarIndicadorSonido(v);
+          }).catch(function() {});
+        });
       }
+      return;
+    }
+
+    if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+      hlsObj = new Hls({
+        enableWorker: true,
+        lowLatencyMode: true,
+        startLevel: -1,
+        autoStartLoad: true
+      });
+      hlsObj.loadSource(streamUrl);
+      hlsObj.attachMedia(v);
+      hlsObj.on(Hls.Events.MANIFEST_PARSED, function() {
+        if (mySeq !== _playSeqId) return;
+        clearTimeout(errTimer);
+        g('ld').classList.remove('show');
+
+        if (audioDesbloqueado) {
+          v.muted = false;
+          v.volume = 1;
+        } else {
+          v.muted = true;
+        }
+
+        var playPromise = v.play();
+        if (playPromise !== undefined) {
+          playPromise.then(function() {
+            if (!audioDesbloqueado) mostrarIndicadorSonido(v);
+          }).catch(function(err) {
+            console.log('Autoplay bloqueado:', err);
+            v.muted = true;
+            v.play().then(function() {
+              mostrarIndicadorSonido(v);
+            }).catch(function(){});
+          });
+        }
+      });
+      hlsObj.on(Hls.Events.ERROR, function(_, d) {
+        if (mySeq !== _playSeqId) return;
+        if (d.fatal) {
+          var urlsAlt = ch.urls || [];
+          var urlActual = ch._urlActual || streamUrl;
+          var idxAlt = urlsAlt.indexOf(urlActual);
+          var siguienteUrl = urlsAlt[idxAlt + 1];
+          if (siguienteUrl && siguienteUrl !== urlActual) {
+            if (typeof monLog === 'function') monLog('Probando URL alternativa: ' + siguienteUrl.slice(0, 50));
+            ch._urlActual = siguienteUrl;
+            if (hlsObj) { hlsObj.destroy(); hlsObj = null; }
+            var vAlt = g('vp');
+            var hAlt = new Hls({enableWorker:true, lowLatencyMode:true, startLevel:-1});
+            hlsObj = hAlt;
+            hAlt.loadSource(siguienteUrl);
+            hAlt.attachMedia(vAlt);
+            hAlt.on(Hls.Events.MANIFEST_PARSED, function() {
+              if (mySeq !== _playSeqId) return;
+              clearTimeout(errTimer);
+              g('ld').classList.remove('show');
+              vAlt.play().catch(function(){});
+            });
+            hAlt.on(Hls.Events.ERROR, function(_, d2) { if (d2.fatal && mySeq === _playSeqId) tryNative(vAlt, siguienteUrl); });
+          } else {
+            tryNative(v, streamUrl);
+          }
+        }
+      });
+    } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
+      tryNative(v, streamUrl);
+    } else {
+      tryNative(v, streamUrl);
+    }
+  }
+
+  // Si es HTTP con dominio, convertir automáticamente a HTTPS y validar con fetch + timeout antes de reproducir
+  if (/^http:\/\//i.test(ch.url) && !/^http:\/\/\d+\.\d+\.\d+\.\d+/i.test(ch.url)) {
+    resolverUrlCanal(ch.url, 4000).then(function(urlValidada) {
+      iniciarConUrl(urlValidada);
+    }).catch(function() {
+      iniciarConUrl(ch.url);
     });
-  } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
-    tryNative(v, ch.url);
   } else {
-    tryNative(v, ch.url);
+    iniciarConUrl(ch.url);
   }
 }
 
@@ -2019,11 +2120,25 @@ function tryNative(v, url) {
 }
 
 function playRadio(ch) {
+  if (!ch || !ch.url) return;
   g('aname').textContent = ch.name;
   g('acat').textContent  = ch.cat + (ch.co ? ' · '+(CNAMES[ch.co]||ch.co) : '');
   var a = g('ap');
-  a.src = ch.url;
-  a.play().catch(function(){});
+  var mySeq = ++_playSeqId;
+  if (/^http:\/\//i.test(ch.url) && !/^http:\/\/\d+\.\d+\.\d+\.\d+/i.test(ch.url)) {
+    resolverUrlCanal(ch.url, 3800).then(function(urlOk) {
+      if (mySeq !== _playSeqId) return;
+      a.src = urlOk;
+      a.play().catch(function(){});
+    }).catch(function() {
+      if (mySeq !== _playSeqId) return;
+      a.src = ch.url;
+      a.play().catch(function(){});
+    });
+  } else {
+    a.src = ch.url;
+    a.play().catch(function(){});
+  }
   showToast('📻 ' + ch.name);
 }
 
@@ -2053,6 +2168,12 @@ function showErr() {
   g('ld').classList.remove('show');
 
   if (!curCh) { g('er').classList.add('show'); return; }
+
+  // Para películas y series del catálogo no reemplazar por un canal de TV aleatorio
+  if (curCh.type === 'movie' || curCh.type === 'series') {
+    g('er').classList.add('show');
+    return;
+  }
 
   var key = curCh.id || curCh.url;
   if (typeof canalStatus !== 'undefined') {
@@ -2217,7 +2338,8 @@ function retry() {
 }
 
 function nextCh() {
-  const allSrc = curMode === 'tv' ? allTV : allRadio;
+  if (window.CICCatalogo && window.CICCatalogo.siguienteEpisodio()) return;
+  const allSrc = curMode === 'radio' ? allRadio : allTV;
   if (!allSrc.length) return;
   const idx  = curCh ? allSrc.findIndex(function(c){ return c.id === curCh.id; }) : -1;
   const next = allSrc[(idx + 1) % allSrc.length];
@@ -2225,7 +2347,8 @@ function nextCh() {
 }
 
 function prevCh() {
-  const allSrc = curMode === 'tv' ? allTV : allRadio;
+  if (window.CICCatalogo && window.CICCatalogo.anteriorEpisodio()) return;
+  const allSrc = curMode === 'radio' ? allRadio : allTV;
   if (!allSrc.length) return;
   const idx  = curCh ? allSrc.findIndex(function(c){ return c.id === curCh.id; }) : 0;
   const prev = allSrc[idx <= 0 ? allSrc.length - 1 : idx - 1];
@@ -2546,7 +2669,7 @@ async function loadRadiosExternas() {
   g('chload') && g('chload').classList.remove('show');
 }
 
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && window.location.pathname.indexOf('/CIC-TV/') === 0) {
     window.addEventListener('load', function() {
       navigator.serviceWorker.register('/CIC-TV/sw.js', { scope: '/CIC-TV/' })
         .then(function(reg) {
@@ -2572,6 +2695,13 @@ if ('serviceWorker' in navigator) {
   var _sr = document.createElement('script');
   _sr.src = 'recomendados.js'; _sr.defer = true;
   document.body.appendChild(_sr);
+</script>
+
+<!-- CATÁLOGO DE PELÍCULAS Y SERIES -->
+<script>
+  var _sc = document.createElement('script');
+  _sc.src = 'catalogo.js'; _sc.defer = true;
+  document.body.appendChild(_sc);
 </script>
 
 <!-- MONITOR DE SALUD -->
