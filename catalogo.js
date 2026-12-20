@@ -71,8 +71,8 @@
       var el = document.getElementById(id);
       if (el) el.textContent = v;
     };
-    setTxt('cn-movies', mCount || '857');
-    setTxt('cn-series', sCount || '1459');
+    setTxt('cn-movies', mCount || '1213');
+    setTxt('cn-series', sCount || '1678');
     setTxt('cnt-movies-hdr', mCount ? mCount : '');
     setTxt('cnt-series-hdr', sCount ? sCount : '');
   }
@@ -188,7 +188,11 @@
       }
 
       if (genreF !== 'all') {
-        if (genreBase(item.genre) !== genreF) return false;
+        if (genreF === '__anime__') {
+          if (!/anime/i.test((item.genre || '') + ' ' + (item.title || ''))) return false;
+        } else if (genreBase(item.genre) !== genreF) {
+          return false;
+        }
       }
 
       if (q) {
@@ -443,10 +447,17 @@
     };
 
     // Géneros
+    var animeCount = 0;
+    for (var ai = 0; ai < src.length; ai++) {
+      if (/anime/i.test((src[ai].genre || '') + ' ' + (src[ai].title || ''))) animeCount++;
+    }
     var gKeys = Object.keys(genreCounts).sort(function(a, b) {
       return genreCounts[b] - genreCounts[a];
     });
     var gHtml = '<button class="cat-chip' + (state.genre === 'all' ? ' active' : '') + '" data-genre="all">📋 Todos los géneros</button>';
+    if (animeCount > 0) {
+      gHtml += '<button class="cat-chip' + (state.genre === '__anime__' ? ' active' : '') + '" data-genre="__anime__">⛩ Anime (' + animeCount + ')</button>';
+    }
     gKeys.forEach(function(gk) {
       gHtml += '<button class="cat-chip' + (state.genre === gk ? ' active' : '') + '" data-genre="' + escHtml(gk) + '">' + escHtml(gk) + ' (' + genreCounts[gk] + ')</button>';
     });
