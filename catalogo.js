@@ -71,8 +71,8 @@
       var el = document.getElementById(id);
       if (el) el.textContent = v;
     };
-    setTxt('cn-movies', mCount || '1830');
-    setTxt('cn-series', sCount || '1823');
+    setTxt('cn-movies', mCount || '857');
+    setTxt('cn-series', sCount || '1459');
     setTxt('cnt-movies-hdr', mCount ? mCount : '');
     setTxt('cnt-series-hdr', sCount ? sCount : '');
   }
@@ -170,6 +170,10 @@
     return state.activeMode === 'series' ? state.series : state.movies;
   }
 
+  function tienePosterHD(img) {
+    return !!img && /^https:\/\//i.test(img) && String(img).toLowerCase().indexOf('archive.org') === -1;
+  }
+
   function filtrarItems() {
     var src = obtenerListaActiva();
     var q = (state.search || '').toLowerCase().trim();
@@ -184,12 +188,7 @@
       }
 
       if (genreF !== 'all') {
-        if (genreF === '24/7') {
-          var isLive = item.isHls === true || String(item.genre || '').indexOf('24/7') !== -1 || String(item.genre || '').toLowerCase().indexOf('en vivo') !== -1;
-          if (!isLive) return false;
-        } else if (genreBase(item.genre) !== genreF) {
-          return false;
-        }
+        if (genreBase(item.genre) !== genreF) return false;
       }
 
       if (q) {
@@ -206,11 +205,11 @@
       return true;
     });
 
-    // Priorizar español y títulos con póster al inicio cuando no hay filtro de idioma
+    // Priorizar Español con póster HD, luego Subtitulado ES, luego Inglés con póster HD
     if (!q) {
       res.sort(function(a, b) {
-        var scoreA = (a.language === 'Español' ? 4 : a.language === 'Subtitulado ES' ? 3 : 0) + (a.image ? 1 : 0);
-        var scoreB = (b.language === 'Español' ? 4 : b.language === 'Subtitulado ES' ? 3 : 0) + (b.image ? 1 : 0);
+        var scoreA = (a.language === 'Español' ? 100 : a.language === 'Subtitulado ES' ? 60 : a.language === 'Inglés' ? 20 : 0) + (tienePosterHD(a.image) ? 15 : a.image ? 5 : 0);
+        var scoreB = (b.language === 'Español' ? 100 : b.language === 'Subtitulado ES' ? 60 : b.language === 'Inglés' ? 20 : 0) + (tienePosterHD(b.image) ? 15 : b.image ? 5 : 0);
         if (scoreB !== scoreA) return scoreB - scoreA;
         return (b.year || 0) - (a.year || 0);
       });
@@ -244,7 +243,9 @@
       '.pcard:hover { transform: translateY(-2px); border-color: rgba(230,63,110,0.55); }',
       '.pcard:active { transform: scale(0.97); }',
       '.pcard-poster-wrap { position: relative; width: 100%; aspect-ratio: 2 / 3; background: #14141f; overflow: hidden; }',
+      '.pcard-poster-wrap.is-live { aspect-ratio: 16 / 10; background: radial-gradient(circle at 50% 45%, #23233a 0%, #0f0f18 100%); }',
       '.pcard-poster { width: 100%; height: 100%; object-fit: cover; display: block; }',
+      '.pcard-poster.is-logo { object-fit: contain; padding: 14px 12px; }',
       '.pcard-fb { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; text-align: center; background: linear-gradient(155deg, #1b1b2d, #0f0f18); color: var(--text2); font-size: 11px; font-weight: 600; gap: 6px; }',
       '.pcard-fb span { font-size: 26px; opacity: .7; }',
       '.pcard-scrim { position: absolute; inset: auto 0 0 0; height: 52%; background: linear-gradient(to top, rgba(10,10,15,0.92), transparent); pointer-events: none; }',
@@ -418,7 +419,7 @@
     }
 
     // Idiomas
-    var langOrder = ['Español', 'Subtitulado ES', 'Inglés', 'Italiano', 'Francés'];
+    var langOrder = ['Español', 'Subtitulado ES', 'Inglés', 'Portugués', 'Italiano', 'Francés'];
     var langKeys = Object.keys(langCounts).sort(function(a, b) {
       var ia = langOrder.indexOf(a);
       var ib = langOrder.indexOf(b);
@@ -446,9 +447,6 @@
       return genreCounts[b] - genreCounts[a];
     });
     var gHtml = '<button class="cat-chip' + (state.genre === 'all' ? ' active' : '') + '" data-genre="all">📋 Todos los géneros</button>';
-    if (liveCount > 0) {
-      gHtml += '<button class="cat-chip' + (state.genre === '24/7' ? ' active' : '') + '" data-genre="24/7">🔴 En vivo 24/7 (' + liveCount + ')</button>';
-    }
     gKeys.forEach(function(gk) {
       gHtml += '<button class="cat-chip' + (state.genre === gk ? ' active' : '') + '" data-genre="' + escHtml(gk) + '">' + escHtml(gk) + ' (' + genreCounts[gk] + ')</button>';
     });
@@ -466,12 +464,10 @@
     var img = safeHttpUrl(item.image);
     var fav = isCatFav(item.id);
     var isEs = item.language === 'Español' || item.language === 'Subtitulado ES';
-    var isLive = item.isHls === true || String(item.genre || '').indexOf('24/7') !== -1 || String(item.genre || '').toLowerCase().indexOf('en vivo') !== -1;
     var epCount = isSeries ? contarEpisodios(item) : 0;
 
     var badges = '';
-    if (isLive) badges += '<span class="pcard-badge live">24/7</span>';
-    else if (isEs) badges += '<span class="pcard-badge es">' + (item.language === 'Subtitulado ES' ? 'SUB ES' : 'ES') + '</span>';
+    if (isEs) badges += '<span class="pcard-badge es">' + (item.language === 'Subtitulado ES' ? 'SUB ES' : 'ES') + '</span>';
     if (isSeries && epCount > 1) badges += '<span class="pcard-badge">' + epCount + ' eps</span>';
 
     var fbIcon = isSeries ? '🎞' : '🎬';
@@ -484,7 +480,7 @@
     var metaParts = [];
     if (item.year) metaParts.push(item.year);
     if (!isSeries && item.durationLabel) metaParts.push(item.durationLabel);
-    else if (isSeries) metaParts.push(epCount > 1 ? epCount + ' capítulos' : (isLive ? 'En vivo' : '1 capítulo'));
+    else if (isSeries) metaParts.push(epCount > 1 ? epCount + ' capítulos' : '1 capítulo');
 
     var infoLabel = (isSeries && epCount > 1) ? '📑 ' + epCount : 'ℹ';
     var infoTitle = (isSeries && epCount > 1) ? 'Ver capítulos y detalles' : 'Ver sinopsis y detalles';
