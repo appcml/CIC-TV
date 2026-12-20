@@ -1,9 +1,9 @@
 // ═══════════════════════════════════════════════════════
-// sw.js — CIC TV Service Worker v7
+// sw.js — CIC TV Service Worker v8
 // Estrategia: cache-first para assets, network-first para JSON/streams
 // ═══════════════════════════════════════════════════════
-const CACHE_NAME   = 'cic-tv-v7';
-const CACHE_STATIC = 'cic-tv-static-v7';
+const CACHE_NAME   = 'cic-tv-v8';
+const CACHE_STATIC = 'cic-tv-static-v8';
 
 // Assets que se cachean al instalar
 const STATIC_ASSETS = [
