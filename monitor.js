@@ -164,6 +164,101 @@ window.validarUrlConTimeout  = validarUrlConTimeout;
 window.convertirYValidarHttps = convertirYValidarHttps;
 
 // ════════════════════════════════════
+// DETECTOR DE ENLACES CAÍDOS (CICLinkGuard) — TV, Radio, Cine, Series
+// Persiste fallos en localStorage con TTL de 24 h para reintentar más adelante
+// ════════════════════════════════════
+var CIC_DEAD_KEY = 'cicLinksCaidos';
+var CIC_DEAD_TTL = 24 * 60 * 60 * 1000;
+var _deadLinks = {};
+try { _deadLinks = JSON.parse(localStorage.getItem(CIC_DEAD_KEY) || '{}'); } catch(e) { _deadLinks = {}; }
+
+function _guardarDeadLinks() {
+  try { localStorage.setItem(CIC_DEAD_KEY, JSON.stringify(_deadLinks)); } catch(e) {}
+}
+
+function _normDeadKey(url) {
+  return String(url || '').trim().toLowerCase();
+}
+
+var CICLinkGuard = {
+  marcarCaido: function(url, reason) {
+    var k = _normDeadKey(url);
+    if (!k) return;
+    _deadLinks[k] = { reason: String(reason || 'offline'), ts: Date.now() };
+    _guardarDeadLinks();
+  },
+  marcarOk: function(url) {
+    var k = _normDeadKey(url);
+    if (!k || !_deadLinks[k]) return;
+    delete _deadLinks[k];
+    _guardarDeadLinks();
+  },
+  estaCaido: function(url) {
+    var k = _normDeadKey(url);
+    var entry = _deadLinks[k];
+    if (!entry) return null;
+    if ((Date.now() - (entry.ts || 0)) > CIC_DEAD_TTL) {
+      delete _deadLinks[k];
+      _guardarDeadLinks();
+      return null;
+    }
+    return entry;
+  },
+  totalCaidos: function() {
+    var n = 0;
+    var now = Date.now();
+    Object.keys(_deadLinks).forEach(function(k) {
+      if ((now - (_deadLinks[k].ts || 0)) <= CIC_DEAD_TTL) n++;
+      else delete _deadLinks[k];
+    });
+    return n;
+  },
+  limpiarCaidos: function() {
+    _deadLinks = {};
+    try { localStorage.removeItem(CIC_DEAD_KEY); } catch(e) {}
+    _urlCheckCache = {};
+  },
+  verificarLote: async function(items, getUrl, onProgress, onDone) {
+    var total = items.length;
+    var done = 0;
+    var dead = 0;
+    var idx = 0;
+    var concurrency = 6;
+
+    async function worker() {
+      while (idx < total) {
+        var curIdx = idx++;
+        var it = items[curIdx];
+        var url = getUrl(it);
+        var ok = false;
+        var reason = 'offline';
+        if (url && /^https?:\/\//i.test(url)) {
+          var isVod = /\.(mp4|webm|mkv|mov)(\?|#|$)/i.test(url);
+          var checkUrl = /^http:\/\//i.test(url) && !esIpPuraMon(url) ? convertirHttpAHttps(url) : url;
+          var res = await validarUrlConTimeout(checkUrl, isVod ? 4200 : 3500);
+          ok = !!res.ok;
+          reason = res.reason || 'offline';
+          if (ok) CICLinkGuard.marcarOk(url);
+          else { CICLinkGuard.marcarCaido(url, reason); dead++; }
+        } else {
+          CICLinkGuard.marcarCaido(url, 'invalid');
+          dead++;
+        }
+        done++;
+        if (typeof onProgress === 'function') onProgress(done, total, it, ok, reason, dead);
+      }
+    }
+
+    var workers = [];
+    for (var w = 0; w < concurrency; w++) workers.push(worker());
+    await Promise.all(workers);
+    if (typeof onDone === 'function') onDone(total, dead);
+    return { total: total, dead: dead };
+  }
+};
+window.CICLinkGuard = CICLinkGuard;
+
+// ════════════════════════════════════
 // NORMALIZACIÓN Y RESCATE HTTP -> HTTPS
 // ════════════════════════════════════
 function normalizarNombreMon(name) {
@@ -418,6 +513,12 @@ function instalarHooksReproductor() {
   if (typeof window.showErr === 'function' && !window.showErr._cicWrapped) {
     var origShowErr = window.showErr;
     window.showErr = function() {
+      if (typeof curCh !== 'undefined' && curCh && curCh.url) {
+        CICLinkGuard.marcarCaido(curCh.url, 'playback-error');
+        if (typeof showToast === 'function' && (curCh.type === 'movie' || curCh.type === 'series')) {
+          showToast('⚠️ Enlace caído detectado');
+        }
+      }
       var res = origShowErr.apply(this, arguments);
       if (typeof intentosReemplazo !== 'undefined' && intentosReemplazo === 0) {
         guardarStatus();
@@ -434,6 +535,29 @@ function instalarHooksReproductor() {
       return origPlayVideo.call(this, preparado);
     };
     window.playVideo._cicWrapped = true;
+  }
+
+  var vp = document.getElementById('vp');
+  if (vp && !vp._cicGuardBound) {
+    vp._cicGuardBound = true;
+    vp.addEventListener('playing', function() {
+      if (typeof curCh !== 'undefined' && curCh && curCh.url) CICLinkGuard.marcarOk(curCh.url);
+    });
+  }
+
+  var ap = document.getElementById('ap');
+  if (ap && !ap._cicGuardBound) {
+    ap._cicGuardBound = true;
+    ap.addEventListener('playing', function() {
+      if (typeof curCh !== 'undefined' && curCh && curCh.url) CICLinkGuard.marcarOk(curCh.url);
+    });
+    ap.addEventListener('error', function() {
+      if (!ap.src || ap.src === window.location.href) return;
+      if (typeof curCh !== 'undefined' && curCh && curCh.type === 'radio') {
+        CICLinkGuard.marcarCaido(curCh.url, 'radio-error');
+        if (typeof showToast === 'function') showToast('⚠️ Radio caída: ' + curCh.name);
+      }
+    });
   }
 }
 
@@ -673,8 +797,26 @@ window.cicVerificarSalud  = function() { monLog('TV: ' + allTV.length + ' | Radi
 window.cicMostrarOcultos  = function() { console.log('[Monitor] Ocultos:', Object.keys(canalesOcultos).length); };
 window.cicResetearOcultos = function() {
   canalesOcultos = {}; canalStatus = {};
+  CICLinkGuard.limpiarCaidos();
   localStorage.removeItem(MON.ocultosKey);
   localStorage.removeItem(MON.statusKey);
   console.log('[Monitor] Reset OK — recarga');
 };
 window.cicRecargarCanales = function() { cargarTodosLosCanales(); cargarRadiosJSON(); };
+window.cicVerificarEnlacesVisibles = async function() {
+  if (window.CICCatalogo && window.CICCatalogo.estaActivo()) {
+    if (typeof window.CICCatalogo.verificarVisibles === 'function') return window.CICCatalogo.verificarVisibles();
+    return;
+  }
+  if (typeof filtered === 'undefined' || !Array.isArray(filtered) || !filtered.length) return;
+  var lote = filtered.slice(0, 24);
+  if (typeof showToast === 'function') showToast('🔍 Verificando ' + lote.length + ' enlaces...');
+  var res = await CICLinkGuard.verificarLote(lote, function(c) { return c.url; }, function(done, total, it, ok) {
+    if (!ok) {
+      var k = it.id || it.url;
+      if (canalStatus) canalStatus[k] = { fallos: 3, vivo: false };
+    }
+  });
+  guardarStatus();
+  if (typeof showToast === 'function') showToast('✅ Listo: ' + (res.total - res.dead) + ' ok · ⚠️ ' + res.dead + ' caídos');
+};
