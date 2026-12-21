@@ -26,7 +26,9 @@
     currentDetail: null,
     currentSeriesCtx: null, // { series, episodes, epIndex }
     activeVttUrl: null,
-    cacheError: ''
+    cacheError: '',
+    hideDead: false,
+    verifying: false
   };
 
   try {
@@ -71,8 +73,8 @@
       var el = document.getElementById(id);
       if (el) el.textContent = v;
     };
-    setTxt('cn-movies', mCount || '1213');
-    setTxt('cn-series', sCount || '1678');
+    setTxt('cn-movies', mCount || '1181');
+    setTxt('cn-series', sCount || '1577');
     setTxt('cnt-movies-hdr', mCount ? mCount : '');
     setTxt('cnt-series-hdr', sCount ? sCount : '');
   }
@@ -174,6 +176,18 @@
     return !!img && /^https:\/\//i.test(img) && String(img).toLowerCase().indexOf('archive.org') === -1;
   }
 
+  function obtenerUrlPrincipal(item) {
+    if (!item) return '';
+    if (item.videoUrl) return item.videoUrl;
+    var ep0 = item.seasons && item.seasons[0] && item.seasons[0].episodes && item.seasons[0].episodes[0];
+    return ep0 ? (ep0.videoUrl || '') : '';
+  }
+
+  function estaMarcadoCaido(item) {
+    if (!window.CICLinkGuard) return false;
+    return !!window.CICLinkGuard.estaCaido(obtenerUrlPrincipal(item));
+  }
+
   function filtrarItems() {
     var src = obtenerListaActiva();
     var q = (state.search || '').toLowerCase().trim();
@@ -181,6 +195,8 @@
     var genreF = state.genre;
 
     var res = src.filter(function(item) {
+      if (state.hideDead && estaMarcadoCaido(item)) return false;
+
       if (langF === 'favs') {
         if (!isCatFav(item.id)) return false;
       } else if (langF !== 'all') {
@@ -257,6 +273,11 @@
       '.pcard-badge { font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 4px; background: rgba(10,10,15,0.82); color: #fff; border: 1px solid rgba(255,255,255,0.14); letter-spacing: 0.2px; }',
       '.pcard-badge.es { background: rgba(230,63,110,0.9); border-color: transparent; }',
       '.pcard-badge.live { background: rgba(255,153,0,0.92); color: #000; border-color: transparent; }',
+      '.pcard-badge.dead { background: rgba(220,38,38,0.92); color: #fff; border-color: transparent; }',
+      '.pcard-badge.ok { background: rgba(22,163,74,0.9); color: #fff; border-color: transparent; }',
+      '.pcard.is-dead { opacity: 0.58; border-color: rgba(220,38,38,0.55); }',
+      '.cat-chip.verify { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.45); color: #7dd3fc; }',
+      '.cat-chip.hidedead.active { background: rgba(220,38,38,0.22); border-color: #ef4444; color: #fca5a5; }',
       '.pcard-fav { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); background: rgba(10,10,15,0.82); color: #ddd; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }',
       '.pcard-fav.on { color: #ffcc00; border-color: #ffcc00; }',
       '.pcard-info-btn { position: absolute; bottom: 6px; right: 6px; height: 22px; min-width: 22px; padding: 0 5px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.25); background: rgba(10,10,15,0.84); color: #fff; font-size: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 2px; z-index: 3; }',
@@ -454,7 +475,15 @@
     var gKeys = Object.keys(genreCounts).sort(function(a, b) {
       return genreCounts[b] - genreCounts[a];
     });
-    var gHtml = '<button class="cat-chip' + (state.genre === 'all' ? ' active' : '') + '" data-genre="all">📋 Todos los géneros</button>';
+    var deadVisibleCount = 0;
+    for (var di = 0; di < src.length; di++) {
+      if (estaMarcadoCaido(src[di])) deadVisibleCount++;
+    }
+    var gHtml = '<button class="cat-chip verify" id="cat-verify-btn" data-action="verify">' + (state.verifying ? '⏳ Verificando...' : '🔍 Verificar enlaces') + '</button>';
+    if (deadVisibleCount > 0 || state.hideDead) {
+      gHtml += '<button class="cat-chip hidedead' + (state.hideDead ? ' active' : '') + '" data-action="hidedead">🚫 Ocultar caídos (' + deadVisibleCount + ')</button>';
+    }
+    gHtml += '<button class="cat-chip' + (state.genre === 'all' ? ' active' : '') + '" data-genre="all">📋 Todos los géneros</button>';
     if (animeCount > 0) {
       gHtml += '<button class="cat-chip' + (state.genre === '__anime__' ? ' active' : '') + '" data-genre="__anime__">⛩ Anime (' + animeCount + ')</button>';
     }
@@ -463,6 +492,13 @@
     });
     genresEl.innerHTML = gHtml;
     genresEl.onclick = function(e) {
+      var actBtn = e.target.closest('[data-action]');
+      if (actBtn) {
+        var act = actBtn.getAttribute('data-action');
+        if (act === 'verify') verificarEnlacesCatalogo();
+        else if (act === 'hidedead') { state.hideDead = !state.hideDead; renderCatalogo(); }
+        return;
+      }
       var btn = e.target.closest('[data-genre]');
       if (!btn) return;
       state.genre = btn.getAttribute('data-genre');
@@ -476,8 +512,10 @@
     var fav = isCatFav(item.id);
     var isEs = item.language === 'Español' || item.language === 'Subtitulado ES';
     var epCount = isSeries ? contarEpisodios(item) : 0;
+    var isDead = estaMarcadoCaido(item);
 
     var badges = '';
+    if (isDead) badges += '<span class="pcard-badge dead">⚠️ Caído</span>';
     if (isEs) badges += '<span class="pcard-badge es">' + (item.language === 'Subtitulado ES' ? 'SUB ES' : 'ES') + '</span>';
     if (isSeries && epCount > 1) badges += '<span class="pcard-badge">' + epCount + ' eps</span>';
 
@@ -497,7 +535,7 @@
     var infoTitle = (isSeries && epCount > 1) ? 'Ver capítulos y detalles' : 'Ver sinopsis y detalles';
 
     return (
-      '<div class="pcard" data-cid="' + escHtml(item.id) + '" title="Clic para reproducir ' + safeTitle + '">' +
+      '<div class="pcard' + (isDead ? ' is-dead' : '') + '" data-cid="' + escHtml(item.id) + '" title="Clic para reproducir ' + safeTitle + '">' +
         '<div class="pcard-poster-wrap">' +
           posterHtml +
           '<div class="pcard-scrim"></div>' +
@@ -1072,6 +1110,46 @@
     initCatalogo();
   }
 
+  async function verificarEnlacesCatalogo() {
+    if (state.verifying || !window.CICLinkGuard) return;
+    var lote = state.filtered.slice(0, Math.max(24, Math.min(state.rendered, 48)));
+    if (!lote.length) return;
+    state.verifying = true;
+    var btn = document.getElementById('cat-verify-btn');
+    if (btn) btn.textContent = '⏳ 0/' + lote.length;
+    if (typeof showToast === 'function') showToast('🔍 Verificando ' + lote.length + ' enlaces...');
+
+    await window.CICLinkGuard.verificarLote(
+      lote,
+      obtenerUrlPrincipal,
+      function(done, total, it, ok) {
+        if (btn) btn.textContent = '⏳ ' + done + '/' + total;
+        var card = document.querySelector('.pcard[data-cid="' + CSS.escape(it.id) + '"]');
+        if (card) {
+          card.classList.toggle('is-dead', !ok);
+          var badges = card.querySelector('.pcard-badges');
+          if (badges) {
+            var oldDead = badges.querySelector('.pcard-badge.dead');
+            var oldOk = badges.querySelector('.pcard-badge.ok');
+            if (oldDead) oldDead.remove();
+            if (oldOk) oldOk.remove();
+            var sp = document.createElement('span');
+            sp.className = 'pcard-badge ' + (ok ? 'ok' : 'dead');
+            sp.textContent = ok ? '✓ OK' : '⚠️ Caído';
+            badges.insertBefore(sp, badges.firstChild);
+          }
+        }
+      },
+      function(total, dead) {
+        state.verifying = false;
+        if (typeof showToast === 'function') {
+          showToast('✅ ' + (total - dead) + ' funcionando · ⚠️ ' + dead + ' caídos');
+        }
+        renderFiltros();
+      }
+    );
+  }
+
   // API pública usada por index.html
   window.CICCatalogo = {
     activar: activarModoCatalogo,
@@ -1084,6 +1162,7 @@
     cargarPeliculas: cargarPeliculas,
     cargarSeries: cargarSeries,
     limpiarSubtitulos: limpiarSubtitulos,
+    verificarVisibles: verificarEnlacesCatalogo,
     obtenerStats: function() {
       return { peliculas: state.movies.length, series: state.series.length };
     }
