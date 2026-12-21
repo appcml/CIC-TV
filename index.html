@@ -648,6 +648,7 @@ setTimeout(_hideSplash, 5000);
     <button class="hbt" id="hbt-radio" onclick="setMode('radio')">📻 Radio <span id="cnt-radio-hdr">0</span></button>
     <button class="hbt" id="hbt-movies" onclick="setMode('movies')">🎬 Cine <span id="cnt-movies-hdr"></span></button>
     <button class="hbt" id="hbt-series" onclick="setMode('series')">🎞 Series <span id="cnt-series-hdr"></span></button>
+    <button class="hbt" onclick="if(window.cicVerificarEnlacesVisibles)window.cicVerificarEnlacesVisibles()" title="Detectar enlaces caídos visibles">🔍</button>
     <button class="hbt" onclick="refreshAll()" title="Actualizar canales">↻</button>
     <button class="hbt" onclick="descargarM3U()" title="Descargar lista M3U para VLC/IPTV" style="font-size:14px;">⬇</button>
   </div>
@@ -660,8 +661,8 @@ setTimeout(_hideSplash, 5000);
   <div class="sl">Modo</div>
   <button class="cb active" id="sb-tv" onclick="setMode('tv')"><span class="ic">📺</span>TV<span class="ct" id="cn-tv">0</span></button>
   <button class="cb" id="sb-radio" onclick="setMode('radio')"><span class="ic">📻</span>Radio<span class="ct" id="cn-radio">0</span></button>
-  <button class="cb" id="sb-movies" onclick="setMode('movies')"><span class="ic">🎬</span>Películas<span class="ct" id="cn-movies">1213</span></button>
-  <button class="cb" id="sb-series" onclick="setMode('series')"><span class="ic">🎞</span>Series<span class="ct" id="cn-series">1678</span></button>
+  <button class="cb" id="sb-movies" onclick="setMode('movies')"><span class="ic">🎬</span>Películas<span class="ct" id="cn-movies">1181</span></button>
+  <button class="cb" id="sb-series" onclick="setMode('series')"><span class="ic">🎞</span>Series<span class="ct" id="cn-series">1577</span></button>
   <button class="cb" onclick="showFavs()"><span class="ic">⭐</span>Favoritos<span class="ct" id="cn-fav">0</span></button>
   <div class="sl" id="cat-label">Categorías TV</div>
   <button class="cb active" id="cat-all" onclick="setCat('all',this)"><span class="ic">📋</span>Todos<span class="ct" id="cn-all">0</span></button>
