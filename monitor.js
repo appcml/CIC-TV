@@ -611,7 +611,7 @@ async function cargarTodosLosCanales() {
   var total = 0;
 
   try {
-    var data = await fetchListaJson('canales.json');
+    var data = window._LITE_MODE ? null : await fetchListaJson('canales.json');
     if (data) {
       var lista = data.canales || [];
       lista.forEach(function(ch) {
@@ -660,7 +660,7 @@ function cargarCanalesJSON() { return cargarTodosLosCanales(); }
 // ════════════════════════════════════
 async function cargarRadiosJSON() {
   try {
-    var data = await fetchListaJson('radios.json');
+    var data = window._LITE_MODE ? null : await fetchListaJson('radios.json');
     if (!data || !data.radios || !data.radios.length) return;
     var urls  = new Set(allRadio.map(function(r){ return r.url; }));
     var antes = allRadio.length;
