@@ -2,8 +2,8 @@
 // sw.js — CIC TV Service Worker v9
 // Estrategia: cache-first para assets, network-first para JSON/streams
 // ═══════════════════════════════════════════════════════
-const CACHE_NAME   = 'cic-tv-v10';
-const CACHE_STATIC = 'cic-tv-static-v10';
+const CACHE_NAME   = 'cic-tv-v11';
+const CACHE_STATIC = 'cic-tv-static-v11';
 
 // Assets que se cachean al instalar
 const STATIC_ASSETS = [
@@ -84,7 +84,23 @@ self.addEventListener('fetch', function(e) {
     return;
   }
 
-  // Assets estáticos (JS, CSS, HTML): cache-first
+  // Página y código: network-first, para no quedarse con una versión antigua
+  if (e.request.method === 'GET' && (e.request.mode === 'navigate' || /\/CIC-TV\/[^?]*\.(html|js)(\?|$)/.test(url))) {
+    e.respondWith(
+      fetch(e.request, { cache: 'no-cache' }).then(function(res) {
+        if (res && res.ok) {
+          var copia = res.clone();
+          caches.open(CACHE_STATIC).then(function(c) { c.put(e.request, copia); });
+        }
+        return res;
+      }).catch(function() {
+        return caches.match(e.request).then(function(c) { return c || caches.match('/CIC-TV/index.html'); });
+      })
+    );
+    return;
+  }
+
+  // Resto de assets estáticos: cache-first
   if (e.request.method === 'GET') {
     e.respondWith(
       caches.match(e.request).then(function(cached) {
