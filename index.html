@@ -6,7 +6,7 @@
 <script>
 // ── DIAGNÓSTICO: muestra en pantalla la versión y el primer error (útil en BoxTV) ──
 (function () {
-  var VERSION = 'v13';
+  var VERSION = 'v14';
   var error = '';
   window.addEventListener('error', function (e) {
     if (!error && e.message) error = e.message + ' (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ')';
@@ -662,8 +662,30 @@ html.force-desktop .pbar { padding: 3px 12px !important; min-height: 28px !impor
   html body:not(.cat-mode-active) main .audio-zone.show { flex:1 1 0px !important; justify-content:center; }
   html body:not(.cat-mode-active) main .bottom-zone { display:none !important; }
   html body:not(.cat-mode-active) main { padding-bottom:24px; } /* espacio para el pie de página */
+  html.tvbox footer { display:none !important; }
+  html.tvbox body:not(.cat-mode-active) main { padding-bottom:0; }
 }
 </style>
+<script>
+// ── BoxTV: la altura se ajusta a lo VISIBLE y deja un margen abajo (botones de Android).
+// Se puede cambiar sin tocar código: ?margen=80 (más espacio) o ?margen=0
+(function () {
+  if (!window._LITE_MODE) return;
+  var margen = (location.search.match(/[?&]margen=(\d+)/) || [])[1];
+  try {
+    if (margen !== undefined) localStorage.setItem('cicMargen', margen);
+    else margen = localStorage.getItem('cicMargen');
+  } catch (e) {}
+  margen = margen === undefined || margen === null ? 48 : Math.min(Number(margen), 250);
+  function ajustar() {
+    if (!document.body) return;
+    document.body.style.height = window.innerWidth > 600 ? (window.innerHeight - margen) + 'px' : '';
+  }
+  window.addEventListener('resize', ajustar);
+  window.addEventListener('load', ajustar);
+  document.addEventListener('DOMContentLoaded', ajustar);
+})();
+</script>
 </head>
 <body>
 <!-- Splash mínimo: visible mientras el JS carga. Se oculta automáticamente. -->
