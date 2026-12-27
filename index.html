@@ -6,7 +6,7 @@
 <script>
 // ── DIAGNÓSTICO: muestra en pantalla la versión y el primer error (útil en BoxTV) ──
 (function () {
-  var VERSION = 'v18';
+  var VERSION = 'v17';
   var error = '';
   window.addEventListener('error', function (e) {
     if (!error && e.message) error = e.message + ' (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ')';
@@ -930,13 +930,7 @@ setTimeout(_hideSplash, 5000);
 // BoxTV (modo ligero): prioriza fluidez sobre calidad y "vivo". Para cambiar la calidad máxima: MAX_ALTO
 function crearHls() {
   if (!window._LITE_MODE) return new Hls({ enableWorker: true, lowLatencyMode: true, startLevel: -1 });
-  // Calidad máxima en BoxTV. Se puede probar sin editar: ?calidad=240, 360, 480 o 720
-  var MAX_ALTO = (location.search.match(/[?&]calidad=(\d+)/) || [])[1];
-  try {
-    if (MAX_ALTO) localStorage.setItem('cicCalidad', MAX_ALTO);
-    else MAX_ALTO = localStorage.getItem('cicCalidad');
-  } catch (e) {}
-  MAX_ALTO = Number(MAX_ALTO) || 360;
+  var MAX_ALTO = 480;
   var hls = new Hls({
     enableWorker: true,
     lowLatencyMode: false,          // más reserva de video = menos cortes
