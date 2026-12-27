@@ -1,0 +1,28 @@
+name: Agregar catálogo CIC TV
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  agregar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Buscar y agregar títulos
+        run: python agregar_catalogo.py
+      - name: Guardar cambios
+        run: |
+          git config user.email "action@github.com"
+          git config user.name "CIC TV Bot"
+          git add series.json peliculas.json
+          git diff --staged --quiet && exit 0
+          git commit -m "Bot: catálogo ampliado"
+          git pull --rebase
+          git push
