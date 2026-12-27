@@ -2,8 +2,8 @@
 // sw.js — CIC TV Service Worker v9
 // Estrategia: cache-first para assets, network-first para JSON/streams
 // ═══════════════════════════════════════════════════════
-const CACHE_NAME   = 'cic-tv-v9';
-const CACHE_STATIC = 'cic-tv-static-v9';
+const CACHE_NAME   = 'cic-tv-v10';
+const CACHE_STATIC = 'cic-tv-static-v10';
 
 // Assets que se cachean al instalar
 const STATIC_ASSETS = [
@@ -69,7 +69,7 @@ self.addEventListener('fetch', function(e) {
   // JSON del repo (canales, radios, partidos, peliculas, series): network-first con fallback cache
   if (url.includes('canales.json') || url.includes('radios.json') ||
       url.includes('partidos.json') || url.includes('peliculas.json') ||
-      url.includes('series.json')) {
+      url.includes('series.json') || url.includes('-lite.json')) {
     e.respondWith(
       fetch(e.request).then(function(res) {
         if (res && res.ok) {
