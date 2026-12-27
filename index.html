@@ -676,7 +676,7 @@ html.force-desktop .pbar { padding: 3px 12px !important; min-height: 28px !impor
     if (margen !== undefined) localStorage.setItem('cicMargen', margen);
     else margen = localStorage.getItem('cicMargen');
   } catch (e) {}
-  margen = margen === undefined || margen === null ? 150 : Math.min(Number(margen), 250);
+  margen = margen === undefined || margen === null ? 120 : Math.min(Number(margen), 250);
   function ajustar() {
     if (!document.body) return;
     document.body.style.height = window.innerWidth > 600 ? (window.innerHeight - margen) + 'px' : '';
