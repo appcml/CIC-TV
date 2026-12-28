@@ -467,44 +467,73 @@ verEstadisticas() {return _verEstadisticas.apply(this, arguments);}function _ver
 // ════════════════════════════════════
 // SINCRONIZACIÓN DE FAVORITOS
 // ════════════════════════════════════
-function sincronizarFavoritos() {return _sincronizarFavoritos.apply(this, arguments);}function _sincronizarFavoritos() {_sincronizarFavoritos = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee8() {var favsLocales, allSrc, i, cid, ch, favNube, idsNube, merged;return _regenerator().w(function (_context8) {while (1) switch (_context8.n) {case 0:if (
-          sbUser) {_context8.n = 1;break;}abrirModal('login');return _context8.a(2);case 1:
-          if (typeof showToast === 'function') showToast('🔄 Sincronizando favoritos...');
+// La nube guarda los datos completos de cada canal, así se ve en cualquier equipo.
+// cicNube recuerda qué había en la nube, para distinguir un favorito nuevo de uno borrado en otro equipo.
+var _sincronizando = false;
+var _ultimaSync = 0;
 
-          // 1. Subir favoritos locales a la nube
-          favsLocales = JSON.parse(localStorage.getItem('cicFavs3') || '[]');
-          allSrc = (typeof allTV !== 'undefined' ? allTV : []).concat(typeof allRadio !== 'undefined' ? allRadio : []);
+function sincronizarFavoritos(silencioso) {
+  if (silencioso !== true) silencioso = false;
+  if (!sbUser) { abrirModal('login'); return Promise.resolve(); }
+  if (_sincronizando) return Promise.resolve();
+  _sincronizando = true;
+  _ultimaSync = Date.now();
+  var usuario = sbUser.id;
+  function avisar(t) { if (!silencioso && typeof showToast === 'function') showToast(t); }
+  function fin() { _sincronizando = false; }
 
-          i = 0;case 2:if (!(i < favsLocales.length)) {_context8.n = 5;break;}
-          cid = favsLocales[i];
-          ch = allSrc.find(function (c) {return c.id === cid;});if (
-          ch) {_context8.n = 3;break;}return _context8.a(3, 4);case 3:_context8.n = 4;return (
-            sbUpsert('/rest/v1/favoritos', {
-              user_id: sbUser.id,
-              canal_id: ch.id,
-              canal_name: ch.name,
-              canal_url: ch.url,
-              canal_cat: ch.cat,
-              canal_co: ch.co,
-              canal_logo: ch.logo || ''
-            }, 'user_id,canal_id'));case 4:i++;_context8.n = 2;break;case 5:_context8.n = 6;return (
+  return sbGet('/rest/v1/favoritos?select=canal_id,canal_name,canal_url,canal_cat,canal_co,canal_logo&user_id=eq.' + usuario)
+    .then(function (nube) {
+      if (!Array.isArray(nube)) { avisar('⚠️ No se pudo conectar con tus favoritos'); return; }
+      var antes = {};
+      try { antes = JSON.parse(localStorage.getItem('cicNube') || '{}'); } catch (e) {}
+      var vistos = antes.usuario === usuario ? antes.ids : [];
+      var enNube = nube.map(function (f) { return f.canal_id; });
+      var locales = JSON.parse(localStorage.getItem('cicFavs3') || '[]');
 
+      // Borrados en otro equipo: estaban en la nube y ya no están
+      var quedan = locales.filter(function (id) { return !(vistos.indexOf(id) !== -1 && enNube.indexOf(id) === -1); });
 
+      // Traer los de la nube, con nombre y enlace
+      nube.forEach(function (f) {
+        if (quedan.indexOf(f.canal_id) === -1) quedan.push(f.canal_id);
+        if (!favsMeta[f.canal_id] && f.canal_url) {
+          var radio = /^(rv|rd)/.test(f.canal_id) || /\.(mp3|aac)(\?|$)|streamtheworld|icecast/i.test(f.canal_url);
+          saveFavMeta({ id: f.canal_id, name: f.canal_name, url: f.canal_url, cat: f.canal_cat,
+                        co: f.canal_co, logo: f.canal_logo, type: radio ? 'radio' : 'tv' });
+        }
+      });
 
-            sbGet('/rest/v1/favoritos?select=canal_id'));case 6:favNube = _context8.v;
-          if (favNube && favNube.length) {
-            idsNube = favNube.map(function (f) {return f.canal_id;});
-            // Merge con locales
-            merged = _toConsumableArray(new Set([].concat(_toConsumableArray(favsLocales), _toConsumableArray(idsNube))));
-            localStorage.setItem('cicFavs3', JSON.stringify(merged));
-            // Actualizar UI
-            if (typeof favs !== 'undefined') {window.favs = merged;}
-            if (typeof renderSideList === 'function') renderSideList();
-            if (typeof updateAll === 'function') updateAll();
-          }
+      favs.length = 0;
+      Array.prototype.push.apply(favs, quedan);
+      localStorage.setItem('cicFavs3', JSON.stringify(quedan));
 
-          if (typeof showToast === 'function') showToast('✅ Favoritos sincronizados');case 7:return _context8.a(2);}}, _callee8);}));return _sincronizarFavoritos.apply(this, arguments);}
+      // Subir los que solo están en este equipo
+      var todos = allTV.concat(allRadio);
+      var subidas = quedan.filter(function (id) { return enNube.indexOf(id) === -1; }).map(function (id) {
+        var ch = favsMeta[id] || todos.filter(function (c) { return c.id === id; })[0];
+        return ch ? subirFavorito(ch, true) : null;
+      });
+      if (typeof updateAll === 'function') updateAll();
+      if (typeof renderSideList === 'function' && !window.isFavMode) renderSideList();
+      // Se anota lo que la nube confirma tener, para no tomar por borrado algo que no alcanzó a subir
+      return Promise.all(subidas)
+        .then(function () { return sbGet('/rest/v1/favoritos?select=canal_id&user_id=eq.' + usuario); })
+        .then(function (final) {
+          if (Array.isArray(final)) localStorage.setItem('cicNube',
+            JSON.stringify({ usuario: usuario, ids: final.map(function (f) { return f.canal_id; }) }));
+          avisar('✅ Favoritos sincronizados (' + quedan.length + ')');
+        });
+    })
+    .then(fin, fin);
+}
 
+// Al volver a la app, traer los cambios hechos en otros equipos
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && sbUser && Date.now() - _ultimaSync > 60000) {
+    refrescarToken();   // renueva la sesión (dura 1 hora) y vuelve a sincronizar
+  }
+});
 
 // Subir vista de canal a historial
 function subirHistorial(_x) {return _subirHistorial.apply(this, arguments);}function _subirHistorial() {_subirHistorial = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee9(ch) {return _regenerator().w(function (_context9) {while (1) switch (_context9.n) {case 0:if (!(
