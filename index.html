@@ -686,6 +686,17 @@ html.force-desktop .pbar { padding: 3px 12px !important; min-height: 28px !impor
   document.addEventListener('DOMContentLoaded', ajustar);
 })();
 </script>
+<script>
+/* Si GitHub ya revisó los canales, no se agregan listas externas sin comprobar */
+window._cicVerificado = function () {
+  if (window._cicVer === undefined) {
+    try { var x = new XMLHttpRequest(); x.open('GET', 'estado.json?t=' + Date.now(), false); x.send();
+      window._cicVer = x.status === 200 && JSON.parse(x.responseText).verificados === true; }
+    catch (e) { window._cicVer = false; }
+  }
+  return window._cicVer;
+};
+</script>
 </head>
 <body>
 <!-- Splash mínimo: visible mientras el JS carga. Se oculta automáticamente. -->
@@ -1389,7 +1400,7 @@ loadCountries() {return _loadCountries.apply(this, arguments);}function _loadCou
                     r.ok) {_context4.n = 3;break;}_context4.n = 2;return r.text();case 2:return _context4.a(2, _context4.v);case 3:_context4.n = 5;break;case 4:_context4.p = 4;
                     _t3 = _context4.v;case 5:return _context4.a(2,
                     null);}}, _callee4, null, [[0, 4]]);}));return _fetchM3U.apply(this, arguments);};fetchM3U = function _fetchM3U2(_x9) {return _fetchM3U.apply(this, arguments);};_context5.n = 1;return cargarBaseLite('canales-lite.json', 'canales', allTV);case 1:if (!window._LITE_MODE) {_context5.n = 2;break;}_context5.n = 2;return cargarBaseLite('radios-lite.json', 'radios', allRadio);case 2:refrescarVista(); // Modo ligero: solo unos pocos países, uno por uno (sin saturar el equipo)
-          if (!window._LITE_MODE) {_context5.n = 11;break;}g('chload').classList.remove('show');paises = ['CL', 'AR', 'PE', 'MX', 'CO'];i = 0;case 3:if (!(i < paises.length)) {_context5.n = 10;break;}_context5.p = 4;_context5.n = 5;return window._fetchTimeout('https://iptv-org.github.io/iptv/countries/' + paises[i].toLowerCase() + '.m3u', 15000);case 5:resp = _context5.v;if (resp.ok) {_context5.n = 6;break;}return _context5.a(3, 9);case 6:ya = {};allTV.forEach(function (x) {ya[x.url] = true;});_t4 = parseM3U;_context5.n = 7;return resp.text();case 7:nuevos = _t4(_context5.v, paises[i], 'tv').filter(function (c) {return !ya[c.url];});if (nuevos.length) {allTV = allTV.concat(nuevos);refrescarVista();}_context5.n = 9;break;case 8:_context5.p = 8;_t5 = _context5.v;case 9:i++;_context5.n = 3;break;case 10:showToast('✓ ' + allTV.length + ' canales · ' + allRadio.length + ' radios');return _context5.a(2);case 11:_context5.n = 12;return cargarPaisesDisponibles();case 12:
+          if (!window._LITE_MODE) {_context5.n = 11;break;}g('chload').classList.remove('show');paises = window._cicVerificado() ? [] : ['CL', 'AR', 'PE', 'MX', 'CO'];i = 0;case 3:if (!(i < paises.length)) {_context5.n = 10;break;}_context5.p = 4;_context5.n = 5;return window._fetchTimeout('https://iptv-org.github.io/iptv/countries/' + paises[i].toLowerCase() + '.m3u', 15000);case 5:resp = _context5.v;if (resp.ok) {_context5.n = 6;break;}return _context5.a(3, 9);case 6:ya = {};allTV.forEach(function (x) {ya[x.url] = true;});_t4 = parseM3U;_context5.n = 7;return resp.text();case 7:nuevos = _t4(_context5.v, paises[i], 'tv').filter(function (c) {return !ya[c.url];});if (nuevos.length) {allTV = allTV.concat(nuevos);refrescarVista();}_context5.n = 9;break;case 8:_context5.p = 8;_t5 = _context5.v;case 9:i++;_context5.n = 3;break;case 10:showToast('✓ ' + allTV.length + ' canales · ' + allRadio.length + ' radios');return _context5.a(2);case 11:_context5.n = 12;return cargarPaisesDisponibles();case 12:if (window._cicVerificado()) {return _context5.a(2);}
 
           // En dispositivos lentos: carga secuencial de a 1 país, máx 8 países para no colapsar RAM
           // En dispositivos normales: carga paralela completa
