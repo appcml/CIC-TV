@@ -2761,6 +2761,7 @@ function loadRadiosExternas() {return _loadRadiosExternas.apply(this, arguments)
             data = JSON.parse(rj);
             radiosJSON = data.radios || data;
             if (Array.isArray(radiosJSON)) {
+              if (data.verificadas) {allRadio.splice(0, allRadio.length);urlsExistentes.clear();}
               radiosJSON.forEach(function (rd) {
                 if (!rd.url || !rd.name || urlsExistentes.has(rd.url)) return;
                 rd.type = 'radio';
@@ -2771,7 +2772,7 @@ function loadRadiosExternas() {return _loadRadiosExternas.apply(this, arguments)
               if (totalAgregadas > 0) {updateAll();showToast('📻 +' + totalAgregadas + ' radios');}
             }
           }_context1.n = 5;break;case 4:_context1.p = 4;
-          _t10 = _context1.v;case 5:_context1.n = 6;return (
+          _t10 = _context1.v;case 5:if (data && data.verificadas) {updateAll();return _context1.a(2);}_context1.n = 6;return (
 
 
 
