@@ -2920,5 +2920,70 @@ document.body.appendChild(_sm);
   </a>
 </footer>
 
+<!-- Tamaño del reproductor: barrita que el usuario ajusta y queda guardada en el equipo -->
+<style>
+#cic-tam{display:-webkit-inline-flex;display:inline-flex;-webkit-align-items:center;align-items:center;margin-left:auto;margin-right:8px;font-size:11px;white-space:nowrap}
+#cic-tam input{width:110px;margin:0 6px;cursor:pointer}
+#cic-tam b{min-width:34px;cursor:pointer}
+@media (max-width:600px){#cic-tam input{width:70px}#cic-tam span{display:none}}
+</style>
+<script>
+(function () {
+  var CLAVE = 'cicTam';
+  function leer() { try { var v = parseInt(localStorage.getItem(CLAVE), 10); return v >= 40 && v <= 100 ? v : 100; } catch (e) { return 100; } }
+  function guardar(v) { try { localStorage.setItem(CLAVE, v); } catch (e) {} }
+  var pct = leer();
+
+  function iniciar() {
+    var barra = document.querySelector('.pbar');
+    var zona = document.querySelector('.player-zone');
+    if (!barra || !zona || document.getElementById('cic-tam')) return;
+
+    var estilo = document.createElement('style');
+    document.head.appendChild(estilo);
+
+    var caja = document.createElement('div');
+    caja.id = 'cic-tam';
+    caja.title = 'Tamaño del reproductor';
+    caja.innerHTML = '<span>Tamaño</span><input type="range" min="40" max="100" step="5" aria-label="Tamaño del reproductor"><b title="Volver a 100%"></b>';
+    var botones = barra.querySelector('button');
+    while (botones && botones.parentNode !== barra) botones = botones.parentNode;
+    barra.insertBefore(caja, botones);
+
+    var control = caja.querySelector('input');
+    var texto = caja.querySelector('b');
+
+    function aplicar() {
+      control.value = pct;
+      texto.textContent = pct + '%';
+      estilo.textContent = '';
+      if (pct >= 100 || document.fullscreenElement || document.webkitFullscreenElement) return;
+      var base = 'html body:not(.cat-mode-active) main ';
+      if (window.innerWidth >= 601) {
+        // PC, tablet y TV: se reduce el alto del video
+        var total = zona.offsetHeight, fijo = barra.offsetHeight;
+        if (!total) return;
+        var alto = Math.round((total - fijo) * pct / 100) + fijo;
+        estilo.textContent = base + '.player-zone{-webkit-flex:0 0 ' + alto + 'px !important;flex:0 0 ' + alto + 'px !important;height:' + alto + 'px !important;min-height:0 !important}';
+      } else {
+        // Celular: se reduce el ancho (el alto baja en la misma proporción)
+        estilo.textContent = '.player-zone .video-ratio{width:' + pct + '% !important;margin-left:auto !important;margin-right:auto !important;padding-bottom:' + (56.25 * pct / 100) + '% !important}';
+      }
+    }
+
+    control.addEventListener('input', function () { pct = parseInt(control.value, 10); guardar(pct); aplicar(); });
+    control.addEventListener('change', function () { pct = parseInt(control.value, 10); guardar(pct); aplicar(); });
+    texto.addEventListener('click', function () { pct = 100; guardar(pct); aplicar(); });
+    window.addEventListener('resize', function () { setTimeout(aplicar, 200); });
+    document.addEventListener('fullscreenchange', function () { setTimeout(aplicar, 100); });
+    document.addEventListener('webkitfullscreenchange', function () { setTimeout(aplicar, 100); });
+    setTimeout(aplicar, 300);
+    setTimeout(aplicar, 2500); // por si el diseño terminó de acomodarse después
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
+})();
+</script>
 </body>
 </html>
