@@ -12,7 +12,7 @@ SERVIDORES = ['de1', 'de2', 'fi1', 'nl1', 'at1', 'all']
 AGENTE = {'User-Agent': 'CIC-TV/1.0'}
 
 def candidatas():
-    q = urllib.parse.urlencode({'hidebroken': 'true', 'is_https': 'true', 'order': 'clickcount',
+    q = urllib.parse.urlencode({'hidebroken': 'true', 'order': 'clickcount',
                                 'reverse': 'true', 'limit': 100000})
     for s in SERVIDORES:
         try:
@@ -55,13 +55,15 @@ def categoria(tags):
     return 'General'
 
 def reunir():
-    """Junta ambas fuentes, sin enlaces repetidos y solo https."""
+    """Junta ambas fuentes, sin enlaces repetidos. Los http se prueban como https."""
     nuevas = [{'name': x.get('name'), 'url': x.get('url_resolved') or x.get('url'),
                'co': x.get('countrycode'), 'cat': categoria(x.get('tags')),
                'logo': x.get('favicon'), 'hls': x.get('hls')} for x in candidatas()]
     lista, urls = [], set()
     for x in nuevas + actuales():
         url = (x.get('url') or '').strip()
+        if url.startswith('http://'):          # se prueba la versión segura del mismo enlace
+            url = 'https://' + url[7:].replace(':80/', '/', 1)
         nombre = ' '.join((x.get('name') or '').split())[:60]
         if not url.startswith('https://') or not nombre or str(x.get('hls')) == '1' or '.m3u8' in url:
             continue
