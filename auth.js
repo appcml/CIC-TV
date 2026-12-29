@@ -356,7 +356,7 @@ function doLogin() {return _doLogin.apply(this, arguments);}function _doLogin() 
 function doReset() {return _doReset.apply(this, arguments);}function _doReset() {_doReset = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {var _document$getElementB7;var email, res;return _regenerator().w(function (_context4) {while (1) switch (_context4.n) {case 0:
           email = (((_document$getElementB7 = document.getElementById('login-email')) === null || _document$getElementB7 === void 0 ? void 0 : _document$getElementB7.value) || '').trim();if (
           email) {_context4.n = 1;break;}mostrarAuthMsg('Ingresa tu correo primero', 'error');return _context4.a(2);case 1:_context4.n = 2;return (
-            sbFetch('/auth/v1/recover', { email: email }));case 2:res = _context4.v;if (!
+            sbFetch('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: email }));case 2:res = _context4.v;if (!
           res.error) {_context4.n = 3;break;}mostrarAuthMsg('Error: ' + res.error.message, 'error');return _context4.a(2);case 3:
           mostrarAuthMsg('✅ Revisa tu correo para restablecer tu contraseña', 'ok');case 4:return _context4.a(2);}}, _callee4);}));return _doReset.apply(this, arguments);}
 
@@ -700,3 +700,55 @@ refrescarToken() {return _refrescarToken.apply(this, arguments);}function _refre
             sbUser = sbSession = null;
             renderAuthBtn();
           }case 3:return _context14.a(2);}}, _callee14);}));return _refrescarToken.apply(this, arguments);}
+
+
+// ════════════════════════════════════
+// NUEVA CONTRASEÑA (al volver desde el correo de recuperación)
+// ════════════════════════════════════
+(function () {
+  var hash = String(location.hash || '').replace(/^#/, '');
+  if (!hash) return;
+  var datos = {};
+  hash.split('&').forEach(function (par) {
+    var p = par.split('=');
+    datos[p[0]] = decodeURIComponent((p[1] || '').replace(/\+/g, ' '));
+  });
+  var vencido = datos.error_code === 'otp_expired';
+  if (!vencido && !(datos.type === 'recovery' && datos.access_token)) return;
+  // El código del enlace no debe quedar en la barra de direcciones
+  if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+
+  function mostrar() {
+    if (vencido) {
+      alert('El enlace del correo ya venció o ya se usó. Pide uno nuevo con "¿Olvidaste tu contraseña?".');
+      return;
+    }
+    var fondo = document.createElement('div');
+    fondo.id = 'cic-clave';
+    fondo.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:100000;background:rgba(5,5,10,.92);display:flex;align-items:center;justify-content:center;padding:16px';
+    var campo = 'display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:11px;border-radius:9px;border:1px solid #333348;background:#1b1b2a;color:#fff;font-size:14px';
+    fondo.innerHTML = '<form style="width:100%;max-width:320px;background:#12121c;border:1px solid #e63f6e;border-radius:14px;padding:22px;color:#fff">' +
+      '<div style="font-size:17px;font-weight:700">Crea tu nueva contraseña</div>' +
+      '<input type="password" id="cic-clave-1" autocomplete="new-password" placeholder="Nueva contraseña (mínimo 6)" style="' + campo + '">' +
+      '<input type="password" id="cic-clave-2" autocomplete="new-password" placeholder="Repítela" style="' + campo + '">' +
+      '<button type="submit" style="' + campo + ';background:#e63f6e;border:0;font-weight:700;cursor:pointer">Guardar</button>' +
+      '<div id="cic-clave-msg" style="margin-top:10px;font-size:12px;color:#ff9ab5"></div></form>';
+    document.body.appendChild(fondo);
+    var msg = fondo.querySelector('#cic-clave-msg');
+    fondo.querySelector('form').onsubmit = function (e) {
+      e.preventDefault();
+      var a = fondo.querySelector('#cic-clave-1').value.trim();
+      var b = fondo.querySelector('#cic-clave-2').value.trim();
+      if (a.length < 6) { msg.textContent = 'Debe tener al menos 6 caracteres'; return; }
+      if (a !== b) { msg.textContent = 'Las contraseñas no coinciden'; return; }
+      msg.textContent = '⏳ Guardando...';
+      sbFetch('/auth/v1/user', { password: a }, 'PUT', datos.access_token).then(function (r) {
+        if (r.error) { msg.textContent = r.error.message; return; }
+        msg.textContent = '✅ Listo. Ahora inicia sesión con tu nueva contraseña.';
+        setTimeout(function () { fondo.parentNode.removeChild(fondo); }, 2500);
+      });
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mostrar);
+  else mostrar();
+})();
