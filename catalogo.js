@@ -354,8 +354,7 @@ function _regenerator() {
     'body.cat-mode-active #ad-desktop { display: none !important; }',
     'body.cat-mode-active .ch-side { display: none !important; }',
     'body.cat-mode-active .fbar-wrap, body.cat-mode-active .grid-zone { display: none !important; }',
-    'body.cat-mode-active #cat-wrap { display: flex !important; }',
-    'body.cat-mode-active #rec-bar { display: none !important; }'].
+    'body.cat-mode-active #cat-wrap { display: flex !important; }'].
     join('\n');
     document.head.appendChild(st);
   }
@@ -588,6 +587,7 @@ function _regenerator() {
     if (!grid) return;
 
     var isSeries = state.activeMode === 'series';
+    setTimeout(pintarRecomendados, 0);
     if (titleEl) titleEl.textContent = isSeries ? '🎞 Catálogo de Series' : '🎬 Catálogo de Películas';
 
     var isLoading = isSeries ? state.loadingSeries : state.loadingMovies;
@@ -939,6 +939,7 @@ function _regenerator() {
   }
 
   function cerrarReproductorCatalogo() {
+    if (window._cicContinuar) window._cicContinuar.cerrado();
     document.body.classList.remove('cat-playing');
     limpiarSubtitulos();
     if (typeof hlsObj !== 'undefined' && hlsObj) {
@@ -1151,12 +1152,176 @@ function _regenerator() {
               ));case 3:return _context5.a(2);}}, _callee5);}));return _verificarEnlacesCatalogo.apply(this, arguments);}
 
 
+  // Qué película o capítulo se está viendo (para "Continuar viendo")
+  function reproduccionActual() {
+    var c = state.currentSeriesCtx;
+    if (c) return { modo: 'series', id: c.series.id, ep: c.epIndex, clave: c.series.id + '#' + c.epIndex };
+    if (typeof curCh !== 'undefined' && curCh && curCh.type === 'movie') {
+      return { modo: 'movies', id: curCh.id, ep: 0, clave: curCh.id };
+    }
+    return null;
+  }
+
+  // Vuelve a abrir lo guardado. Devuelve false mientras el catálogo no ha cargado
+  function reanudarCatalogo(g) {
+    if (state.activeMode !== g.modo) return false;
+    var item = buscarItemPorId(g.id);
+    if (!item) return false;
+    if (g.modo === 'movies') {
+      state.currentDetail = item;
+      reproducirPelicula(item);
+      return true;
+    }
+    var eps = [];
+    (item.seasons || []).forEach(function (se) {
+      (se.episodes || []).forEach(function (ep) {
+        if (ep && safeHttpUrl(ep.videoUrl)) eps.push(ep);
+      });
+    });
+    if (!eps.length) return false;
+    state.currentDetail = item;
+    reproducirEpisodio(item, eps, Math.min(g.ep || 0, eps.length - 1));
+    return true;
+  }
+
+  // ── Recomendados según lo que ve el usuario ──────────
+  var TEMAS = {
+    accion: /acci[oó]n|action|batalla|battle|lucha|pelea|fight|ninja|samur|guerrer|warrior|combat/i,
+    aventura: /aventura|adventure|viaje|journey|quest|tesoro|treasure/i,
+    fantasia: /fantas[ií]a|fantasy|magia|magic|dragon|drag[oó]n/i,
+    ficcion: /ciencia ficci[oó]n|sci-?fi|space|espacial|robot|mecha|alien|futur/i,
+    terror: /terror|horror|suspenso|thriller|zombi|vampir|monstr|monster|ghost|fantasma/i,
+    crimen: /crimen|crime|detective|polic[ií]a|police|murder|asesin|misterio|mystery/i,
+    comedia: /comedia|comedy|humor|sitcom|funny|divertid/i,
+    western: /western|cowboy|vaquero|oeste/i,
+    romance: /romance|romantic|\blove\b|amor/i,
+    infantil: /infantil|dibujos|kids|children|ni[ñn]os|cartoon/i
+  };
+  function rasgos(x) {
+    if (x._rasgos) return x._rasgos;
+    var texto = x.title + ' ' + (x.genre || '') + ' ' + (x.synopsis || '');
+    var base = String(x.genre || '').split('·')[0].trim();
+    var t = [], k;
+    for (k in TEMAS) { if (TEMAS[k].test(texto)) t.push(k); }
+    x._rasgos = {
+      anime: /anime/i.test(x.title + ' ' + (x.genre || '')),
+      base: /^(Series|Cine) (Cl[aá]sic|en Vivo)/.test(base) ? '' : base,
+      temas: t
+    };
+    return x._rasgos;
+  }
+
+  function parecido(a, b) {
+    var ra = rasgos(a), rb = rasgos(b), p = 0;
+    if (ra.anime !== rb.anime) p -= 4;else if (ra.anime) p += 6;
+    if (ra.base && ra.base === rb.base) p += 4;
+    ra.temas.forEach(function (t) { if (rb.temas.indexOf(t) !== -1) p += 3; });
+    if (p <= 0) return 0; // sin nada en común no se recomienda
+    if (a.language === b.language) p += 2;else if (b.language === 'Español') p += 1;
+    return p;
+  }
+
+  function calcularRecomendados(vistos, max) {
+    var todo = state.series.map(function (x) { return { x: x, modo: 'series' }; }).
+    concat(state.movies.map(function (x) { return { x: x, modo: 'movies' }; }));
+    var porId = {};
+    todo.forEach(function (e) { porId[e.modo + ':' + e.x.id] = e.x; });
+    var semillas = vistos.map(function (v) { return porId[v.modo + ':' + v.id]; }).filter(Boolean).slice(0, 8);
+    if (!semillas.length) return null;
+    var ya = {};
+    vistos.forEach(function (v) { ya[v.modo + ':' + v.id] = true; });
+    var infantil = rasgos(semillas[0]).temas.indexOf('infantil') !== -1;
+    var lista = [];
+    todo.forEach(function (e) {
+      if (ya[e.modo + ':' + e.x.id]) return;
+      var r = rasgos(e.x);
+      if (infantil && r.temas.indexOf('infantil') === -1 && !r.anime) return;
+      var p = 0;
+      // Lo último visto pesa más que lo antiguo
+      semillas.forEach(function (s, i) { p += parecido(s, e.x) * (i === 0 ? 3 : 1 / (i + 1)); });
+      if (p > 0 && e.x.image) lista.push({ x: e.x, modo: e.modo, p: p });
+    });
+    lista.sort(function (a, b) { return b.p - a.p; });
+    var nombres = {};
+    lista = lista.filter(function (e) {
+      var n = e.x.title.toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').trim();
+      if (nombres[n]) return false;
+      nombres[n] = true;
+      return true;
+    });
+    return { porque: semillas[0].title, lista: lista.slice(0, max) };
+  }
+
+  function pintarRecomendados() {
+    var grid = document.getElementById('cat-grid');
+    if (!grid || !state.activeMode) return;
+    var caja = document.getElementById('cat-reco');
+    var vistos = [];
+    try {vistos = JSON.parse(localStorage.getItem('cicGustos')) || [];} catch (e) {}
+    // Puede haber visto del otro tipo: cargar esa lista también
+    if (vistos.length) {
+      if (!state.seriesLoaded && !state.loadingSeries) cargarSeries().then(pintarRecomendados);
+      if (!state.moviesLoaded && !state.loadingMovies) cargarPeliculas().then(pintarRecomendados);
+    }
+    var r = vistos.length ? calcularRecomendados(vistos, 14) : null;
+    if (!r || !r.lista.length || state.search) {
+      if (caja) caja.parentNode.removeChild(caja);
+      return;
+    }
+    if (!caja) {
+      caja = document.createElement('div');
+      caja.id = 'cat-reco';
+      caja.style.cssText = 'flex:0 0 auto;width:100%;box-sizing:border-box;padding:0 10px 10px;min-width:0';
+      grid.parentNode.insertBefore(caja, grid);
+    }
+    caja.innerHTML = '<div style="font-size:13px;font-weight:700;margin:4px 0 8px">✨ Porque viste ' + escHtml(r.porque) + '</div>' +
+    '<div style="display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px">' +
+    r.lista.map(function (e) {
+      return '<button type="button" data-rm="' + e.modo + '" data-rid="' + escHtml(e.x.id) + '" title="' + escHtml(e.x.title) + '" ' +
+      'style="flex:0 0 104px;width:104px;min-width:0;overflow:hidden;margin-right:8px;padding:0;border:0;background:none;color:inherit;cursor:pointer;text-align:left">' +
+      '<img src="' + escHtml(safeHttpUrl(e.x.image)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:104px;height:148px;object-fit:cover;border-radius:8px;background:#1b1b2a;display:block">' +
+      '<span style="display:block;font-size:10.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (e.modo === 'series' ? '🎞 ' : '🎬 ') + escHtml(e.x.title) + '</span></button>';
+    }).join('') + '</div>';
+    caja.onclick = function (ev) {
+      var b = ev.target.closest('[data-rid]');
+      if (b) abrirRecomendado(b.getAttribute('data-rm'), b.getAttribute('data-rid'));
+    };
+  }
+
+  function abrirRecomendado(modo, id) {
+    if (state.activeMode !== modo && typeof setMode === 'function') setMode(modo);
+    reanudarCatalogo({ modo: modo, id: id, ep: 0 });
+  }
+
+  // Entrega las recomendaciones a la barra superior y a la pantalla final
+  function pedirRecomendados(max, listo, intentos) {
+    var vistos = [];
+    try {vistos = JSON.parse(localStorage.getItem('cicGustos')) || [];} catch (e) {}
+    if (!vistos.length) return;
+    if (!state.seriesLoaded || !state.moviesLoaded) {
+      if (!state.seriesLoaded && !state.loadingSeries) cargarSeries();
+      if (!state.moviesLoaded && !state.loadingMovies) cargarPeliculas();
+      if ((intentos || 0) < 60) setTimeout(function () {pedirRecomendados(max, listo, (intentos || 0) + 1);}, 500);
+      return;
+    }
+    var r = calcularRecomendados(vistos, max);
+    if (!r) return;
+    listo(r.lista.map(function (e) {
+      return { modo: e.modo, id: e.x.id, titulo: e.x.title, imagen: safeHttpUrl(e.x.image) };
+    }), r.porque);
+  }
+
   // API pública usada por index.html
   window.CICCatalogo = {
     activar: activarModoCatalogo,
     salir: salirModoCatalogo,
     estaActivo: function estaActivo() {return !!state.activeMode;},
     buscar: buscarEnCatalogo,
+    actual: reproduccionActual,
+    reanudar: reanudarCatalogo,
+    recomendar: pintarRecomendados,
+    recomendados: pedirRecomendados,
+    abrir: abrirRecomendado,
     siguienteEpisodio: siguienteEpisodioSiAplica,
     anteriorEpisodio: anteriorEpisodioSiAplica,
     cerrarDetalle: cerrarDetalle,
