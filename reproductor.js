@@ -89,6 +89,7 @@
   function saltar(seg) {
     if (!hayMinutos()) return;
     v.currentTime = Math.max(0, Math.min(v.duration - 1, v.currentTime + seg));
+    ajustarIntro(v.currentTime);
     mostrar();
   }
   if (vr) {
@@ -119,6 +120,84 @@
       saltar(e.key === 'ArrowLeft' ? -15 : 15);
     }
   }, true);
+
+  // ── Series: "Omitir intro" y "Siguiente episodio" ────
+  var INTRO = 'cicIntro';
+  var SALTO_INTRO = 85;  // segundos, mientras no se sepa dónde termina la intro de la serie
+  var VENTANA = 180;     // el botón aparece en los primeros 3 minutos
+  var CREDITOS = 90;     // "Siguiente" aparece cuando faltan estos segundos
+  var omitida = '', ajuste = null;
+
+  function episodio() {
+    var a = actual();
+    if (!a || a.modo !== 'series' || !hayMinutos() || v.duration < 300) return null;
+    return a;
+  }
+  function quedanMas() {
+    var el = document.getElementById('cpb-eps');
+    var m = el && el.textContent.match(/(\d+)\/(\d+)/);
+    return !!m && +m[1] < +m[2];
+  }
+  // Si justo después de omitir se corrige con ±15 s, se recuerda ese punto
+  function ajustarIntro(t) {
+    if (!ajuste || Date.now() > ajuste.hasta) return;
+    var l = leer(INTRO, {});
+    l[ajuste.id] = Math.round(t);
+    guardar(INTRO, l);
+    ajuste.hasta = Date.now() + 15000;
+  }
+  function botonSerie(id, texto, alPulsar) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = id;
+    b.textContent = texto;
+    b.style.cssText = 'display:none;position:absolute;right:16px;bottom:64px;z-index:6;padding:9px 16px;border-radius:6px;' +
+      'border:1px solid rgba(255,255,255,.85);background:rgba(10,10,16,.85);color:#fff;font-size:13px;font-weight:700;cursor:pointer';
+    b.onclick = function (e) { e.stopPropagation(); alPulsar(); };
+    if (vr) vr.appendChild(b);
+    return b;
+  }
+  var bIntro = botonSerie('omitirIntro', 'Omitir intro ⏭', function () {
+    var a = episodio();
+    if (!a) return;
+    var t = v.currentTime, fin = leer(INTRO, {})[a.id];
+    var destino = Math.min(v.duration - 1, fin && fin > t + 3 ? fin : t + SALTO_INTRO);
+    omitida = a.clave;
+    ajuste = { id: a.id, hasta: Date.now() + 15000 };
+    v.currentTime = destino;
+    ajustarIntro(destino);
+    revisarBotones();
+    mostrar();
+  });
+  var bSiguiente = botonSerie('siguienteCap', 'Siguiente episodio ▶', function () {
+    var a = episodio();
+    if (!a) return;
+    var lista = leer(AVANCE, {});
+    delete lista[a.clave]; // ese capítulo ya se vio
+    guardar(AVANCE, lista);
+    ubicado = '';
+    bSiguiente.style.display = 'none';
+    window.CICCatalogo.siguienteEpisodio();
+  });
+  function revisarBotones() {
+    var a = episodio(), intro = false, sig = false;
+    if (a && !v.ended) {
+      var t = v.currentTime, fin = leer(INTRO, {})[a.id];
+      intro = omitida !== a.clave && t >= 1 && t < (fin ? fin - 3 : VENTANA);
+      sig = v.duration - t <= CREDITOS && quedanMas();
+    }
+    bIntro.style.display = intro ? 'block' : 'none';
+    bSiguiente.style.display = sig ? 'block' : 'none';
+  }
+  v.addEventListener('timeupdate', revisarBotones);
+  v.addEventListener('seeked', revisarBotones);
+  v.addEventListener('ended', revisarBotones);
+  v.addEventListener('emptied', function () {
+    omitida = '';
+    ajuste = null;
+    bIntro.style.display = 'none';
+    bSiguiente.style.display = 'none';
+  });
 
   // ── Al terminar: "Te puede interesar" ────────────────
   var fin = null;
