@@ -1,0 +1,21 @@
+name: Mantener Supabase activo
+
+# Los proyectos gratuitos de Supabase se pausan si pasan días sin uso.
+# Esto hace una consulta pequeña una vez al día.
+on:
+  schedule:
+    - cron: '23 14 * * *'
+  workflow_dispatch:
+
+jobs:
+  consulta:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar la base de datos
+        env:
+          # Clave pública (la misma que usa la app en el navegador)
+          CLAVE: sb_publishable_YidKlw3onv8xWFwAKRatsg_fkkH1ZPO
+        run: |
+          curl --fail-with-body --retry 3 --retry-delay 20 -sS \
+            "https://jrmzywlfmgobhwsoaogx.supabase.co/rest/v1/favoritos?select=canal_id&limit=1" \
+            -H "apikey: $CLAVE"
