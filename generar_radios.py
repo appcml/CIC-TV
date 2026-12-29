@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera radios.json y radios-lite.json con TODAS las radios que responden, 60% latinas y 40% del mundo.
 Fuentes: el radios.json que ya existe y radio-browser.info. Solo se guardan enlaces https que responden con audio."""
-import json, ssl, sys, time, urllib.parse, urllib.request
+import hashlib, json, ssl, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 TOTAL, TOTAL_LITE, PARTE_LATINA = 100000, 200, 0.60
@@ -116,8 +116,8 @@ def main():
         sys.exit(f'Solo {len(radios)} radios verificadas: no se cambia radios.json')
     ahora = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     for archivo, lista in (('radios.json', radios), ('radios-lite.json', lite)):
-        for i, r in enumerate(lista, 1):
-            r['id'] = f'rv{i}'
+        for r in lista:
+            r['id'] = 'rv' + hashlib.md5(r['url'].encode()).hexdigest()[:12]
         with open(archivo, 'w', encoding='utf-8') as f:
             json.dump({'generado': ahora, 'total': len(lista), 'verificadas': True,
                        'radios': lista}, f, ensure_ascii=False, separators=(',', ':'))
