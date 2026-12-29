@@ -940,6 +940,10 @@ setTimeout(_hideSplash, 5000);
 // ── Ajustes del reproductor ──
 // BoxTV (modo ligero): prioriza fluidez sobre calidad y "vivo". Para cambiar la calidad máxima: MAX_ALTO
 function crearHls() {
+  // Películas y series: más reserva de video para aguantar cortes de señal
+  if (document.body.classList.contains('cat-playing') && !window._LITE_MODE) {
+    return new Hls({ enableWorker: true, lowLatencyMode: false, startLevel: -1, maxBufferLength: 60, maxMaxBufferLength: 120 });
+  }
   if (!window._LITE_MODE) return new Hls({ enableWorker: true, lowLatencyMode: true, startLevel: -1 });
   var MAX_ALTO = 480;
   var hls = new Hls({
@@ -1195,6 +1199,8 @@ setTimeout(function () {try {loadRadiosExternas();} catch (e) {console.error(e);
 // ═══════════════════════════════════════════════════════════════════════
 function autoplayLast() {
   try {
+    // Si lo último fue una película o serie, la reabre reproductor.js
+    if (window._cicContinuar && window._cicContinuar.pendiente()) return;
     var last = JSON.parse(localStorage.getItem('cicLastChannel'));
     if (!last || !last.url) return;
 
@@ -2876,6 +2882,7 @@ document.body.appendChild(_sm);
 
 <!-- SISTEMA DE AUTENTICACIÓN: siempre, pero diferido -->
 <script src="auth.js" defer></script>
+<script src="reproductor.js"></script>
 
 <!-- FOOTER LEGAL -->
 <footer style="
@@ -2969,7 +2976,9 @@ document.body.appendChild(_sm);
       texto.textContent = pct + '%';
       estilo.textContent = '';
       if (pct >= 100 || document.fullscreenElement || document.webkitFullscreenElement) return;
-      var base = 'html body:not(.cat-mode-active) main ';
+      // En Películas y Series la app usa otro diseño, con sus propias reglas
+      var catalogo = document.body.classList.contains('cat-mode-active');
+      var base = catalogo ? 'html body.cat-mode-active.cat-playing main ' : 'html body:not(.cat-mode-active) main ';
       if (window.innerWidth >= 601) {
         // PC, tablet y TV: se reduce el alto del video
         var total = zona.offsetHeight, fijo = barra.offsetHeight;
@@ -2978,13 +2987,24 @@ document.body.appendChild(_sm);
         estilo.textContent = base + '.player-zone{-webkit-flex:0 0 ' + alto + 'px !important;flex:0 0 ' + alto + 'px !important;height:' + alto + 'px !important;min-height:0 !important}';
       } else {
         // Celular: se reduce el ancho (el alto baja en la misma proporción)
-        estilo.textContent = '.player-zone .video-ratio{width:' + pct + '% !important;margin-left:auto !important;margin-right:auto !important;padding-bottom:' + (56.25 * pct / 100) + '% !important}';
+        estilo.textContent = base + '.player-zone .video-ratio{flex:none !important;height:0 !important;width:' + pct + '% !important;margin-left:auto !important;margin-right:auto !important;padding-bottom:' + (56.25 * pct / 100) + '% !important}';
+        // En celular la radio no tiene video: se achica su panel
+        estilo.textContent += base + '.player-zone .audio-zone.show{zoom:' + (pct / 100) + ' !important;}';
       }
     }
 
     control.addEventListener('input', function () { pct = parseInt(control.value, 10); guardar(pct); aplicar(); });
     control.addEventListener('change', function () { pct = parseInt(control.value, 10); guardar(pct); aplicar(); });
     texto.addEventListener('click', function () { pct = 100; guardar(pct); aplicar(); });
+    // Volver a calcular al cambiar entre TV, Radio, Películas y Series
+    if (window.MutationObserver) {
+      var antes = document.body.className;
+      new MutationObserver(function () {
+        if (document.body.className === antes) return;
+        antes = document.body.className;
+        setTimeout(aplicar, 150);
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
     window.addEventListener('resize', function () { setTimeout(aplicar, 200); });
     document.addEventListener('fullscreenchange', function () { setTimeout(aplicar, 100); });
     document.addEventListener('webkitfullscreenchange', function () { setTimeout(aplicar, 100); });
