@@ -247,7 +247,10 @@ function setBtnLoading(id, loading) {
   if (!btn) return;
   btn.disabled = loading;
   btn.style.opacity = loading ? '0.6' : '1';
-  if (loading) btn.textContent = '⏳ Procesando...';
+  if (loading) {
+    if (btn.textContent !== '⏳ Procesando...') btn._texto = btn.textContent;
+    btn.textContent = '⏳ Procesando...';
+  } else if (btn._texto) btn.textContent = btn._texto;
 }
 
 // ════════════════════════════════════
@@ -294,7 +297,9 @@ function doRegister() {return _doRegister.apply(this, arguments);}function _doRe
 
 
           // Cuenta creada — redirigir a login
-          mostrarAuthMsg('✅ ¡Cuenta creada! Ahora inicia sesión.', 'ok');
+          mostrarAuthMsg(loginRes.error && /not confirmed/i.test(loginRes.error.message) ?
+          '✅ ¡Cuenta creada! Confirma tu correo con el enlace que te enviamos y luego inicia sesión.' :
+          '✅ ¡Cuenta creada! Ahora inicia sesión.', 'ok');
           setTimeout(function () {switchTab('login');}, 1500);case 8:return _context2.a(2);}}, _callee2);}));return _doRegister.apply(this, arguments);}
 
 
@@ -322,7 +327,7 @@ function doLogin() {return _doLogin.apply(this, arguments);}function _doLogin() 
             msg = 'Correo o contraseña incorrectos';
           } else if (msg.includes('Email not confirmed')) {
             // Intentar confirmar automáticamente via admin
-            msg = 'Debes confirmar tu correo. Ve a Supabase → Authentication → Users, clic en tu usuario y confirma el email manualmente, o desactiva "Confirm email" en Sign In/Providers.';
+            msg = 'Falta confirmar tu correo. Abre el mensaje que te enviamos y presiona el enlace (revisa también en spam).';
           } else if (msg.includes('Too many requests')) {
             msg = 'Demasiados intentos. Espera unos minutos.';
           }
@@ -588,6 +593,23 @@ function onLogout() {
 // ════════════════════════════════════
 // HELPERS SUPABASE API
 // ════════════════════════════════════
+// Supabase informa los errores de cuenta como {error_code, msg}, sin "error":
+// se traducen a {error:{message}} para que los mensajes lleguen a la pantalla
+function leerRespuesta(res) {
+  return res.text().then(function (texto) {
+    var datos = {};
+    try {datos = texto ? JSON.parse(texto) : {};} catch (e) {datos = {};}
+    if (res.ok) return datos;
+    var motivo = datos.msg || datos.error_description || datos.message ||
+    datos.error && (datos.error.message || datos.error) || 'Error del servidor (' + res.status + ')';
+    var codigo = datos.error_code || '';
+    if (codigo === 'email_not_confirmed') motivo = 'Email not confirmed';
+    if (codigo === 'invalid_credentials') motivo = 'Invalid login credentials';
+    if (codigo === 'user_already_exists') motivo = 'already registered';
+    if (res.status === 429) motivo = 'Too many requests';
+    return { error: { message: String(motivo), code: codigo } };
+  });
+}
 function sbFetch(_x4, _x5, _x6, _x7) {return _sbFetch.apply(this, arguments);}function _sbFetch() {_sbFetch = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee1(path, body, method, token) {var res, _t2;return _regenerator().w(function (_context1) {while (1) switch (_context1.p = _context1.n) {case 0:_context1.p = 0;_context1.n = 1;return (
 
             fetch(SB.url + path, {
@@ -599,9 +621,9 @@ function sbFetch(_x4, _x5, _x6, _x7) {return _sbFetch.apply(this, arguments);}fu
               },
               body: JSON.stringify(body)
             }));case 1:res = _context1.v;_context1.n = 2;return (
-            res.json());case 2:return _context1.a(2, _context1.v);case 3:_context1.p = 3;
+            leerRespuesta(res));case 2:return _context1.a(2, _context1.v);case 3:_context1.p = 3;
           _t2 = _context1.v;return _context1.a(2,
-          { error: { message: _t2.message } });}}, _callee1, null, [[0, 3]]);}));return _sbFetch.apply(this, arguments);}function
+          { error: { message: 'No se pudo conectar con el servidor de cuentas. Intenta en unos minutos.' } });}}, _callee1, null, [[0, 3]]);}));return _sbFetch.apply(this, arguments);}function
 
 
 
