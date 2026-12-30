@@ -519,13 +519,14 @@ function _regenerator() {
     var isSeries = esSerie(item.id);
     var img = safeHttpUrl(item.image);
     var fav = isCatFav(item.id);
-    var isEs = item.language === 'Español' || item.language === 'Subtitulado ES';
     var epCount = isSeries ? contarEpisodios(item) : 0;
     var isDead = estaMarcadoCaido(item);
 
     var badges = '';
     if (isDead) badges += '<span class="pcard-badge dead">⚠️ Caído</span>';
-    if (isEs) badges += '<span class="pcard-badge es">' + (item.language === 'Subtitulado ES' ? 'SUB ES' : 'ES') + '</span>';
+    var idioma = { 'Español': 'ESPAÑOL', 'Subtitulado ES': 'SUB ESPAÑOL', 'Inglés': 'INGLÉS', 'Japonés': 'JAPONÉS',
+      'Portugués': 'PORTUGUÉS', 'Francés': 'FRANCÉS', 'Italiano': 'ITALIANO' }[item.language];
+    if (idioma) badges += '<span class="pcard-badge' + (/ESPAÑOL/.test(idioma) ? ' es' : '') + '">' + idioma + '</span>';
     if (isSeries && epCount > 1) badges += '<span class="pcard-badge">' + epCount + ' eps</span>';
 
     var fbIcon = isSeries ? '🎞' : '🎬';
@@ -1336,9 +1337,47 @@ function _regenerator() {
   // Favoritos llegados desde otro equipo
   function recargarFavoritos() {
     try {state.favs = JSON.parse(localStorage.getItem(CAT_FAVS_KEY) || '{}');} catch (e) {return;}
+    mudarMovidas();
     if (!state.activeMode) return;
     renderFiltros();
     if (state.lang === 'favs') renderCatalogo();
+  }
+
+  // Lo que antes estaba en Series y ahora está en Cine conserva favorito y avance
+  function mudarMovidas() {
+    if (!state.moviesLoaded || !state.seriesLoaded) return;
+    var caps = leerCaps(), avance = {}, ultimo = null, cambio = false;
+    try {avance = JSON.parse(localStorage.getItem('cicAvance')) || {};} catch (e) {}
+    try {ultimo = JSON.parse(localStorage.getItem('cicUltimo'));} catch (e) {}
+    function nuevoId(id) {
+      if (!esSerie(id) || buscarEnTodo(id)) return '';
+      var m = 'mov-' + id.slice(4);
+      return buscarEnTodo(m) ? m : '';
+    }
+    Object.keys(state.favs).forEach(function (id) {
+      var m = nuevoId(id);
+      if (!m) return;
+      delete state.favs[id];
+      state.favs[m] = true;
+      cambio = true;
+    });
+    if (cambio) guardarFavs();
+    Object.keys(caps).forEach(function (k) {
+      if (k.indexOf('series:') !== 0) return;
+      var id = k.slice(7), m = nuevoId(id);
+      if (!m) return;
+      if (!caps['movies:' + m]) caps['movies:' + m] = { e: 0, f: caps[k].f, fin: caps[k].fin };
+      delete caps[k];
+      if (avance[id + '#0']) {avance[m] = avance[id + '#0'];delete avance[id + '#0'];}
+      cambio = true;
+    });
+    if (ultimo && ultimo.modo === 'series' && nuevoId(ultimo.id)) {
+      var u = nuevoId(ultimo.id);
+      localStorage.setItem('cicUltimo', JSON.stringify({ modo: 'movies', id: u, ep: 0, clave: u }));
+    }
+    if (!cambio) return;
+    localStorage.setItem('cicCaps', JSON.stringify(caps));
+    localStorage.setItem('cicAvance', JSON.stringify(avance));
   }
 
   // ── Continuar viendo ─────────────────────────────────
@@ -1354,6 +1393,7 @@ function _regenerator() {
     var grid = document.getElementById('cat-grid');
     if (!grid || !state.activeMode) return;
     var caja = document.getElementById('cat-cont');
+    mudarMovidas();
     var caps = leerCaps(), avance = {};
     try {avance = JSON.parse(localStorage.getItem('cicAvance')) || {};} catch (e) {}
     var claves = Object.keys(caps).filter(function (k) {return !caps[k].fin && k.indexOf(state.activeMode + ':') === 0;});
