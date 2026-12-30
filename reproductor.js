@@ -431,6 +431,46 @@
     };
   });
 
+  // ── Favoritos separados por sección ──────────────────
+  function esRadio(id) {
+    var m = typeof favsMeta !== 'undefined' && favsMeta[id];
+    return /^(rv|rd)/.test(id) || !!(m && m.type === 'radio');
+  }
+  function contarFavs() {
+    var el = document.getElementById('cn-fav');
+    if (!el || !hayGeneral()) return;
+    var n;
+    if (document.body.classList.contains('cat-mode-active')) {
+      var chip = document.querySelector('[data-lang="favs"]');
+      var m = chip && chip.textContent.match(/\((\d+)\)/);
+      if (!m) return;
+      n = m[1];
+    } else {
+      var radio = typeof curMode !== 'undefined' && curMode === 'radio';
+      n = favs.filter(function (id) { return !DEL_CATALOGO.test(id) && esRadio(id) === radio; }).length;
+    }
+    if (el.textContent !== String(n)) el.textContent = n;
+  }
+  setInterval(contarFavs, 700);
+  var verTodos = window.showFavs;
+  if (verTodos) window.showFavs = function () {
+    // En Cine o Series, la estrella filtra esa misma sección
+    if (document.body.classList.contains('cat-mode-active')) { window.CICCatalogo.verFavoritos(); return; }
+    verTodos.apply(this, arguments);
+    var radio = curMode === 'radio';
+    var lista = (window._favItemsCache || []).filter(function (c) {
+      return !DEL_CATALOGO.test(c.id) && (c.type === 'radio' || esRadio(c.id)) === radio;
+    });
+    window._favItemsCache = lista;
+    filtered = lista;
+    var titulo = document.getElementById('stitle'), cuenta = document.getElementById('scnt');
+    if (titulo) titulo.textContent = radio ? '⭐ Radios favoritas' : '⭐ Canales favoritos';
+    if (cuenta) cuenta.textContent = lista.length + (lista.length === 1 ? ' guardado' : ' guardados');
+    renderGrid();
+    renderSideFromList(lista);
+    contarFavs();
+  };
+
   // ── Reabrir lo último al iniciar ─────────────────────
   window._cicContinuar = {
     pendiente: function () { return !!porReanudar; },
