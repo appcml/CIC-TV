@@ -3,11 +3,17 @@
   var ULTIMO = 'cicUltimo', AVANCE = 'cicAvance';
   function leer(k, def) { try { return JSON.parse(localStorage.getItem(k)) || def; } catch (e) { return def; } }
   function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function borrar(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function borrar(k) {
+    // Se anota cuándo se dejó, para que la nube no lo reabra
+    if (k === ULTIMO && leer(ULTIMO, null)) guardar('cicUltimoF', Date.now());
+    try { localStorage.removeItem(k); } catch (e) {}
+  }
 
   var v = document.getElementById('vp');
   if (!v) return;
   var porReanudar = leer(ULTIMO, null);
+  var inicial = porReanudar ? porReanudar.clave : '';
+  var automatico = !!porReanudar, tocado = false, jugados = 0;
   var ubicado = '', ultimoGuardado = 0;
 
   function actual() {
@@ -15,17 +21,33 @@
     return window.CICCatalogo && window.CICCatalogo.actual ? window.CICCatalogo.actual() : null;
   }
 
+  // Lo visto antes de esta versión también cuenta
+  (function () {
+    var avance = leer(AVANCE, {}), caps = leer('cicCaps', {}), cambio = false;
+    Object.keys(avance).sort(function (x, y) { return avance[x].f - avance[y].f; }).forEach(function (clave) {
+      var m = clave.match(/^(.*)#(\d+)$/);
+      var k = m ? 'series:' + m[1] : 'movies:' + clave;
+      if (caps[k] && caps[k].f >= avance[clave].f) return;
+      caps[k] = { e: m ? +m[2] : 0, f: avance[clave].f };
+      cambio = true;
+    });
+    if (cambio) guardar('cicCaps', caps);
+    var u = leer(ULTIMO, null);
+    if (u && !leer('cicUltimoF', 0) && avance[u.clave]) guardar('cicUltimoF', avance[u.clave].f);
+  })();
+
   // ── Guardar por dónde va ─────────────────────────────
   function anotar() {
     var a = actual();
     // Solo después de haber saltado al minuto guardado, para no pisarlo con 0
     if (!a || ubicado !== a.clave) return;
     var t = v.currentTime, d = v.duration;
-    guardar(ULTIMO, a);
+    guardarUltimo(a);
+    anotarCap(a);
     if (!isFinite(d) || !d || t < 5) return; // señales 24/7: no tienen minuto
     var lista = leer(AVANCE, {});
-    if (t > d - 60) delete lista[a.clave];
-    else lista[a.clave] = { t: Math.floor(t), f: Date.now() };
+    if (t > d - 60) { delete lista[a.clave]; terminado(a); }
+    else lista[a.clave] = { t: Math.floor(t), f: fecha(a, lista[a.clave]) };
     var claves = Object.keys(lista);
     if (claves.length > 200) {
       claves.sort(function (x, y) { return lista[x].f - lista[y].f; });
@@ -50,7 +72,30 @@
       if (window.showToast) window.showToast('⏩ Continuando desde ' + m + ':' + (s < 10 ? '0' : '') + s);
     }
     ubicado = a.clave;
+    guardarUltimo(a);
+    anotarCap(a);
+    if (window.CICCatalogo.continuar) window.CICCatalogo.continuar();
+  }
+
+  // ── Por dónde va cada serie o película ───────────────
+  // Lo que se reabre solo no cuenta como "nuevo": así no tapa lo visto en otro equipo
+  function fecha(a, antes) {
+    return automatico && a.clave === inicial && antes && antes.f ? antes.f : Date.now();
+  }
+  function guardarUltimo(a) {
     guardar(ULTIMO, a);
+    if (!(automatico && a.clave === inicial)) guardar('cicUltimoF', Date.now());
+  }
+  function anotarCap(a) {
+    var l = leer('cicCaps', {}), k = a.modo + ':' + a.id;
+    l[k] = { e: a.ep, f: fecha(a, l[k]) };
+    guardar('cicCaps', l);
+  }
+  function terminado(a) {
+    if (a.modo === 'series' && quedanMas()) return;
+    var l = leer('cicCaps', {});
+    l[a.modo + ':' + a.id] = { e: a.ep, f: Date.now(), fin: true };
+    guardar('cicCaps', l);
   }
 
   // ── Gustos del usuario (para las recomendaciones) ────
@@ -245,6 +290,8 @@
     vr.appendChild(fin);
   }
   v.addEventListener('ended', function () {
+    var a = actual();
+    if (v.ended && a) terminado(a);
     // Si quedaba otro capítulo, la app ya lo está cargando y v.ended es falso
     if (!v.ended || !actual()) return;
     borrar(ULTIMO);
@@ -272,13 +319,138 @@
     pendiente: function () { return !!porReanudar; },
     cerrado: function () { porReanudar = null; borrar(ULTIMO); }
   };
+
+  // ── El avance viaja con la cuenta a todos los equipos ──
+  var sincronizando = false, conocido = '';
+  function haySesion() {
+    return typeof sbUser !== 'undefined' && sbUser && typeof sbSession !== 'undefined' && sbSession && sbSession.access_token;
+  }
+  // Favoritos de series y películas: se anota cuándo se marcó o quitó cada uno
+  function anotarFavs() {
+    var favs = leer('cicCatalogoFavs', {}), log = leer('cicFavLog', {});
+    Object.keys(favs).forEach(function (id) { if (!log[id] || !log[id][0]) log[id] = [1, Date.now()]; });
+    Object.keys(log).forEach(function (id) { if (log[id][0] && !favs[id]) log[id] = [0, Date.now()]; });
+    guardar('cicFavLog', log);
+    return log;
+  }
+  function fusionarFavs(nube) {
+    var log = anotarFavs(), favs = leer('cicCatalogoFavs', {}), cambio = false;
+    Object.keys(nube).forEach(function (id) {
+      var n = nube[id];
+      if (log[id] && log[id][1] >= n[1]) return;
+      log[id] = n;
+      if (!!favs[id] === !!n[0]) return;
+      cambio = true;
+      if (n[0]) favs[id] = true; else delete favs[id];
+    });
+    guardar('cicFavLog', log);
+    if (!cambio) return;
+    guardar('cicCatalogoFavs', favs);
+    if (window.CICCatalogo && window.CICCatalogo.recargarFavoritos) window.CICCatalogo.recargarFavoritos();
+  }
+  function paqueteFavs() {
+    var log = anotarFavs(), r = {};
+    Object.keys(log).sort(function (x, y) { return log[y][1] - log[x][1]; }).slice(0, 80)
+      .forEach(function (id) { r[id] = log[id]; });
+    return r;
+  }
+  function paquete() {
+    var caps = leer('cicCaps', {}), avance = leer(AVANCE, {}), r = {};
+    // Solo lo más reciente: estos datos viajan dentro de la sesión
+    Object.keys(caps).sort(function (x, y) { return caps[y].f - caps[x].f; }).slice(0, 15).forEach(function (k) {
+      var c = caps[k], id = k.slice(k.indexOf(':') + 1);
+      var p = avance[k.indexOf('series:') === 0 ? id + '#' + c.e : id];
+      r[k] = { e: c.e, f: c.f };
+      if (c.fin) r[k].fin = true;
+      else if (p) r[k].t = p.t;
+    });
+    return { c: r, u: leer(ULTIMO, null), uf: leer('cicUltimoF', 0), f: paqueteFavs() };
+  }
+  function fusionar(nube) {
+    var caps = leer('cicCaps', {}), avance = leer(AVANCE, {});
+    Object.keys(nube.c || {}).forEach(function (k) {
+      var n = nube.c[k];
+      if (caps[k] && caps[k].f >= n.f) return;
+      caps[k] = { e: n.e, f: n.f };
+      if (n.fin) caps[k].fin = true;
+      var id = k.slice(k.indexOf(':') + 1), clave = k.indexOf('series:') === 0 ? id + '#' + n.e : id;
+      if (n.t) avance[clave] = { t: n.t, f: n.f };
+      else delete avance[clave];
+    });
+    guardar('cicCaps', caps);
+    guardar(AVANCE, avance);
+    if ((nube.uf || 0) <= leer('cicUltimoF', 0)) return;
+    guardar('cicUltimoF', nube.uf);
+    if (nube.u) guardar(ULTIMO, nube.u);
+    else try { localStorage.removeItem(ULTIMO); } catch (e) {}
+    // Recién abierta la app y sin tocar nada: se abre lo último visto en el otro equipo
+    if (nube.u && !tocado && Date.now() - abiertoEn < 30000) abrirDeNube(nube.u);
+  }
+  function abrirDeNube(u) {
+    var a = actual();
+    if (a && a.clave === u.clave) {
+      var p = leer(AVANCE, {})[u.clave];
+      if (p && Math.abs(v.currentTime - p.t) > 30) { try { v.currentTime = p.t; } catch (e) {} }
+      return;
+    }
+    ubicado = '';
+    inicial = u.clave;
+    automatico = true;
+    porReanudar = u;
+    reabrir();
+  }
+  function sincronizar() {
+    if (sincronizando || !haySesion() || !window.fetch) return;
+    sincronizando = true;
+    var usuario = sbUser.id;
+    var cabeceras = { 'Content-Type': 'application/json', apikey: SB.key, Authorization: 'Bearer ' + sbSession.access_token };
+    function fin() { sincronizando = false; }
+    fetch(SB.url + '/auth/v1/user', { headers: cabeceras }).then(function (res) {
+      if (res.status === 401 || res.status === 403) { if (window.refrescarToken) window.refrescarToken(); return null; }
+      return res.ok ? res.json() : null;
+    }).then(function (user) {
+      if (!user || !user.id) return null;
+      var antes = leer('cicNubeUsuario', '');
+      if (antes && antes !== usuario) { // otra cuenta en este equipo: no mezclar
+        ['cicCaps', AVANCE, ULTIMO, 'cicUltimoF', 'cicCatalogoFavs', 'cicFavLog'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      }
+      guardar('cicNubeUsuario', usuario);
+      var nube = (user.user_metadata && user.user_metadata.cic) || {};
+      fusionarFavs(nube.f || {});
+      fusionar(nube);
+      if (antes && antes !== usuario && window.CICCatalogo.recargarFavoritos) window.CICCatalogo.recargarFavoritos();
+      if (window.CICCatalogo && window.CICCatalogo.continuar) window.CICCatalogo.continuar();
+      var mio = paquete(), texto = JSON.stringify(mio);
+      conocido = usuario;
+      if (texto === JSON.stringify({ c: nube.c || {}, u: nube.u || null, uf: nube.uf || 0, f: nube.f || {} })) return null;
+      return fetch(SB.url + '/auth/v1/user', { method: 'PUT', headers: cabeceras, keepalive: true, body: JSON.stringify({ data: { cic: mio } }) });
+    }).then(fin, fin);
+  }
+  var abiertoEn = Date.now();
+  window._cicSincronizar = sincronizar;
+  // Al tocar una estrella de serie o película, se sube enseguida
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-cfav], #cat-fav-detail-btn')) setTimeout(sincronizar, 500);
+  }, true);
+  var buscaSesion = setInterval(function () {
+    if (haySesion() && conocido !== sbUser.id) sincronizar();
+  }, 1500);
+  setInterval(function () { if (!v.paused && actual()) sincronizar(); }, 60000);
+  v.addEventListener('pause', function () { setTimeout(sincronizar, 300); });
+  document.addEventListener('visibilitychange', sincronizar);
+  ['mousedown', 'touchstart', 'keydown'].forEach(function (n) {
+    document.addEventListener(n, function () { tocado = true; automatico = false; }, true);
+  });
+  v.addEventListener('timeupdate', function () { if (automatico && ++jugados > 480) automatico = false; });
   function cancelar() { porReanudar = null; }
-  if (porReanudar) {
+  var reloj = null;
+  function reabrir() {
+    clearInterval(reloj);
     // Si el usuario toca algo antes, manda lo que él elija
     document.addEventListener('mousedown', cancelar, true);
     document.addEventListener('touchstart', cancelar, true);
     var intentos = 0, abierto = false;
-    var reloj = setInterval(function () {
+    reloj = setInterval(function () {
       var cat = window.CICCatalogo;
       if (porReanudar && cat && cat.reanudar && window.setMode) {
         if (!abierto) { window.setMode(porReanudar.modo); abierto = true; }
@@ -292,6 +464,7 @@
       }
     }, 500);
   }
+  if (porReanudar) reabrir();
 
   // ── Señal intermitente (películas y series) ──────────
   v.preload = 'auto'; // descarga por adelantado todo lo que el navegador permita
