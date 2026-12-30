@@ -176,6 +176,9 @@
   function episodio() {
     var a = actual();
     if (!a || a.modo !== 'series' || !hayMinutos() || v.duration < 300) return null;
+    // Una "serie" de un solo capítulo es una película: sin estos botones
+    var caps = document.getElementById('cpb-eps');
+    if (!caps || !/\d+\/\d+/.test(caps.textContent)) return null;
     return a;
   }
   function quedanMas() {
@@ -314,6 +317,120 @@
   var radio = document.getElementById('ap');
   if (radio) radio.addEventListener('playing', function () { if (!porReanudar) borrar(ULTIMO); });
 
+  // ── Una sola lista de favoritos ──────────────────────
+  // La estrella del reproductor, la de las carátulas y la lista general son lo mismo
+  var DEL_CATALOGO = /^(mov|ser)-/;
+  function serieDe(id) { return id.replace(/-ep\d+$/, ''); }
+  function hayGeneral() { return typeof favs !== 'undefined' && typeof saveFavMeta === 'function'; }
+  var firmaFavs = '';
+
+  function unirFavoritos() {
+    if (!hayGeneral() || !window.CICCatalogo || !window.CICCatalogo.datos) return;
+    var cat = leer('cicCatalogoFavs', {}), puente = leer('cicPuente', {});
+    var cambioCat = false, cambioGen = false, falta = false;
+    function sacar(id) {
+      var i = favs.indexOf(id);
+      if (i === -1) return;
+      favs.splice(i, 1);
+      removeFavMeta(id);
+      if (typeof subirFavorito === 'function') subirFavorito({ id: id }, false);
+      cambioGen = true;
+    }
+    // Estrellas antiguas puestas sobre un capítulo: pasan a ser de la serie
+    favs.slice().forEach(function (id) {
+      if (!DEL_CATALOGO.test(id) || serieDe(id) === id) return;
+      if (!puente[serieDe(id)] && !cat[serieDe(id)]) { cat[serieDe(id)] = true; cambioCat = true; }
+      sacar(id);
+    });
+    var todos = {};
+    favs.forEach(function (id) { if (DEL_CATALOGO.test(id)) todos[id] = true; });
+    Object.keys(cat).forEach(function (id) { if (DEL_CATALOGO.test(id)) todos[id] = true; });
+    var nuevo = {};
+    Object.keys(todos).forEach(function (id) {
+      var enGen = favs.indexOf(id) !== -1, enCat = !!cat[id];
+      // Si ya estaba en las dos y ahora falta en una, es que el usuario lo quitó
+      if (enGen && !enCat) {
+        if (puente[id]) return sacar(id);
+        cat[id] = true; cambioCat = true;
+      } else if (!enGen && enCat && puente[id]) {
+        delete cat[id]; cambioCat = true;
+        return;
+      }
+      var meta = typeof favsMeta !== 'undefined' && favsMeta[id];
+      if (enGen && meta && (meta.type === 'movie' || meta.type === 'series')) { nuevo[id] = 1; return; }
+      var datos = window.CICCatalogo.datos(id);
+      if (!datos) { falta = true; if (enGen) nuevo[id] = 1; return; }
+      saveFavMeta(datos);
+      if (!enGen) {
+        favs.push(id);
+        if (typeof subirFavorito === 'function') subirFavorito(datos, true);
+      }
+      cambioGen = true;
+      nuevo[id] = 1;
+    });
+    guardar('cicPuente', nuevo);
+    if (cambioCat) {
+      guardar('cicCatalogoFavs', cat);
+      window.CICCatalogo.recargarFavoritos();
+      if (window._cicSincronizar) window._cicSincronizar();
+    }
+    if (cambioGen) {
+      localStorage.setItem('cicFavs3', JSON.stringify(favs));
+      if (typeof updateAll === 'function') updateAll();
+      if (typeof isFavMode !== 'undefined' && isFavMode && !document.body.classList.contains('cat-mode-active')) showFavs();
+      if (window.buildItems && window.renderBar) { window.buildItems(); window.renderBar(); }
+    }
+    firmaFavs = falta ? '' : firma();
+  }
+  function firma() {
+    return (localStorage.getItem('cicFavs3') || '') + (localStorage.getItem('cicCatalogoFavs') || '');
+  }
+  setInterval(function () { if (firma() !== firmaFavs) unirFavoritos(); }, 1000);
+
+  // Estrella del reproductor mientras se ve una película o serie
+  var estrellaTV = window.togglePlayerFav, pintarTV = window.updatePlayerFavBtn;
+  function pintarEstrella() {
+    var a = actual(), btn = document.getElementById('playerFavBtn');
+    if (!a || !btn) { if (pintarTV) pintarTV(); return; }
+    var si = !!leer('cicCatalogoFavs', {})[a.id];
+    btn.textContent = si ? '⭐' : '☆';
+    btn.title = si ? 'Quitar de favoritos' : 'Agregar a favoritos';
+    btn.classList.toggle('fav-on', si);
+  }
+  window.updatePlayerFavBtn = pintarEstrella;
+  window.togglePlayerFav = function () {
+    var a = actual();
+    if (!a) { if (estrellaTV) estrellaTV(); return; }
+    var cat = leer('cicCatalogoFavs', {});
+    if (cat[a.id]) delete cat[a.id]; else cat[a.id] = true;
+    guardar('cicCatalogoFavs', cat);
+    window.CICCatalogo.recargarFavoritos();
+    if (window.showToast) window.showToast(cat[a.id] ? '⭐ Guardado en favoritos' : 'Eliminado de favoritos');
+    pintarEstrella();
+    unirFavoritos();
+    if (window._cicSincronizar) window._cicSincronizar();
+  };
+  v.addEventListener('playing', pintarEstrella);
+
+  // Tocar una película o serie en las listas de TV la abre en su sección, donde quedó
+  function abrirFavorito(id) {
+    var base = serieDe(id), modo = base.indexOf('ser-') === 0 ? 'series' : 'movies';
+    var c = leer('cicCaps', {})[modo + ':' + base];
+    var ep = c && !c.fin ? c.e : 0;
+    porReanudar = { modo: modo, id: base, ep: ep, clave: modo === 'series' ? base + '#' + ep : base };
+    ubicado = '';
+    automatico = false;
+    reabrir();
+  }
+  ['playFromSide', 'playFromGrid'].forEach(function (nombre) {
+    var original = window[nombre];
+    if (!original) return;
+    window[nombre] = function (id) {
+      if (DEL_CATALOGO.test(id)) return abrirFavorito(id);
+      return original.apply(this, arguments);
+    };
+  });
+
   // ── Reabrir lo último al iniciar ─────────────────────
   window._cicContinuar = {
     pendiente: function () { return !!porReanudar; },
@@ -412,7 +529,7 @@
       if (!user || !user.id) return null;
       var antes = leer('cicNubeUsuario', '');
       if (antes && antes !== usuario) { // otra cuenta en este equipo: no mezclar
-        ['cicCaps', AVANCE, ULTIMO, 'cicUltimoF', 'cicCatalogoFavs', 'cicFavLog'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+        ['cicCaps', AVANCE, ULTIMO, 'cicUltimoF', 'cicCatalogoFavs', 'cicFavLog', 'cicPuente'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
       }
       guardar('cicNubeUsuario', usuario);
       var nube = (user.user_metadata && user.user_metadata.cic) || {};
