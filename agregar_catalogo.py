@@ -121,6 +121,11 @@ def main():
                 if clave in titulos or any(url(f) in urls for f in vs):
                     continue
                 es_serie = tipo == 'series' or (tipo == 'anime' and len(vs) > 1)
+                # Un solo video de una hora o más es una película, no una serie
+                largo = int(minutos(vs[0]).split()[0]) if minutos(vs[0]) else 0
+                if es_serie and len(vs) == 1 and largo >= 55:
+                    es_serie = False
+                    genero = 'Cine Clásico · Dominio Público'
                 genero = {'pelis': 'Cine Clásico · Dominio Público',
                           'series': 'Series Clásicas · Dominio Público',
                           'anime': 'Anime · Clásico'}[tipo]
