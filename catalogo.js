@@ -256,8 +256,12 @@ function _regenerator() {
     '#cat-wrap { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }',
     '#cat-wrap.show { display: flex; }',
     '.cat-filters { flex-shrink: 0; background: var(--bg2); border-bottom: 1px solid var(--border); padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; }',
-    '.cat-chips-row { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; -webkit-overflow-scrolling: touch; }',
-    '.cat-chips-row::-webkit-scrollbar { display: none; }',
+    '.cat-chips-row { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 3px; -webkit-overflow-scrolling: touch; }',
+    // Barra deslizante visible para llegar a todos los géneros (también en modo lite)
+    '.cat-filters .cat-chips-row::-webkit-scrollbar, html.lite .cat-filters .cat-chips-row::-webkit-scrollbar { display: block !important; height: 9px; }',
+    '.cat-filters .cat-chips-row::-webkit-scrollbar-track { background: rgba(255,255,255,0.07); border-radius: 5px; }',
+    '.cat-filters .cat-chips-row::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 5px; }',
+    '@supports (-moz-appearance: none) { .cat-filters .cat-chips-row { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; } }',
     '.cat-chip { flex-shrink: 0; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); font-size: 11px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all .15s; }',
     '.cat-chip:hover { border-color: var(--accent); color: var(--text); }',
     '.cat-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }',
@@ -431,6 +435,17 @@ function _regenerator() {
     }
   }
 
+  // En el PC, la rueda del mouse mueve la fila hacia los lados
+  function ruedaHorizontal(fila) {
+    if (fila._rueda) return;
+    fila._rueda = true;
+    fila.addEventListener('wheel', function (e) {
+      if (fila.scrollWidth <= fila.clientWidth || !e.deltaY) return;
+      fila.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 40 : 1);
+      e.preventDefault();
+    }, { passive: false });
+  }
+
   function renderFiltros() {
     var langsEl = document.getElementById('cat-langs');
     var genresEl = document.getElementById('cat-genres');
@@ -468,6 +483,8 @@ function _regenerator() {
     langKeys.forEach(function (lg) {
       lHtml += '<button class="cat-chip lang' + (state.lang === lg ? ' active' : '') + '" data-lang="' + escHtml(lg) + '">' + escHtml(lg) + ' (' + langCounts[lg] + ')</button>';
     });
+    ruedaHorizontal(langsEl);
+    ruedaHorizontal(genresEl);
     langsEl.innerHTML = lHtml;
     langsEl.onclick = function (e) {
       var btn = e.target.closest('[data-lang]');
