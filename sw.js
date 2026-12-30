@@ -69,7 +69,7 @@ self.addEventListener('fetch', function(e) {
   // JSON del repo (canales, radios, partidos, peliculas, series): network-first con fallback cache
   if (url.includes('canales.json') || url.includes('radios.json') ||
       url.includes('partidos.json') || url.includes('peliculas.json') ||
-      url.includes('series.json') || url.includes('-lite.json')) {
+      url.includes('series.json') || url.includes('-lite.json') || url.includes('puntuaciones.json')) {
     e.respondWith(
       fetch(e.request).then(function(res) {
         if (res && res.ok) {
