@@ -62,8 +62,17 @@ function _regenerator() {
     return !!state.favs[id];
   }
 
+  // Solo los favoritos de la sección que se está viendo
   function totalCatFavs() {
-    return Object.keys(state.favs).length;
+    var pre = state.activeMode === 'series' ? 'ser-' : 'mov-';
+    return Object.keys(state.favs).filter(function (id) {return id.indexOf(pre) === 0;}).length;
+  }
+  function verFavoritos() {
+    if (!state.activeMode) return;
+    state.lang = 'favs';
+    state.genre = 'all';
+    renderFiltros();
+    renderCatalogo();
   }
 
   function syncCatCounters() {
@@ -190,10 +199,6 @@ function _regenerator() {
 
   function filtrarItems() {
     var src = obtenerListaActiva();
-    if (state.lang === 'favs') {
-      cargarAmbos(renderCatalogo);
-      src = state.movies.concat(state.series);
-    }
     var q = (state.search || '').toLowerCase().trim();
     var langF = state.lang;
     var genreF = state.genre;
@@ -1296,8 +1301,9 @@ function _regenerator() {
       if (!state.seriesLoaded && !state.loadingSeries) cargarSeries().then(pintarRecomendados);
       if (!state.moviesLoaded && !state.loadingMovies) cargarPeliculas().then(pintarRecomendados);
     }
-    var r = vistos.length ? calcularRecomendados(vistos, 14) : null;
-    if (!r || !r.lista.length || state.search) {
+    var r = vistos.length ? calcularRecomendados(vistos, 500) : null;
+    if (r) r.lista = r.lista.filter(function (e) {return e.modo === state.activeMode;}).slice(0, 14);
+    if (!r || !r.lista.length || state.search || state.lang === 'favs') {
       if (caja) caja.parentNode.removeChild(caja);
       return;
     }
@@ -1350,7 +1356,7 @@ function _regenerator() {
     var caja = document.getElementById('cat-cont');
     var caps = leerCaps(), avance = {};
     try {avance = JSON.parse(localStorage.getItem('cicAvance')) || {};} catch (e) {}
-    var claves = Object.keys(caps).filter(function (k) {return !caps[k].fin;});
+    var claves = Object.keys(caps).filter(function (k) {return !caps[k].fin && k.indexOf(state.activeMode + ':') === 0;});
     claves.sort(function (a, b) {return caps[b].f - caps[a].f;});
     claves = claves.slice(0, 10);
     // Puede haber visto del otro tipo: cargar esa lista también
@@ -1367,7 +1373,7 @@ function _regenerator() {
       var donde = (modo === 'series' ? 'Cap. ' + (c.e + 1) + (min ? ' · ' : '') : '') + min;
       lista.push({ modo: modo, x: x, donde: donde });
     });
-    if (!lista.length || state.search) {
+    if (!lista.length || state.search || state.lang === 'favs') {
       if (caja) caja.parentNode.removeChild(caja);
       return;
     }
@@ -1421,6 +1427,7 @@ function _regenerator() {
     recomendar: pintarRecomendados,
     recargarFavoritos: recargarFavoritos,
     datos: datosDe,
+    verFavoritos: verFavoritos,
     continuar: pintarContinuar,
     recomendados: pedirRecomendados,
     abrir: abrirRecomendado,
