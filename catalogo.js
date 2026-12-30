@@ -264,6 +264,7 @@ function _regenerator() {
     '@supports (-moz-appearance: none) { .cat-filters .cat-chips-row { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; } }',
     '.cat-chip { flex-shrink: 0; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); font-size: 11px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all .15s; }',
     '.cat-chip:hover { border-color: var(--accent); color: var(--text); }',
+    '.pcard-nota { position: absolute; left: 6px; bottom: 8px; z-index: 3; padding: 2px 7px; border-radius: 6px; background: rgba(0,0,0,0.78); color: #ffd23f; font-size: 11px; font-weight: 700; pointer-events: none; }',
     '.cat-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }',
     '.cat-chip.lang.active { background: rgba(255,153,0,0.22); color: #ffb347; border-color: #ff9900; }',
     '.cat-grid-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }',
@@ -532,7 +533,31 @@ function _regenerator() {
     };
   }
 
+  // Notas de TMDB que prepara GitHub (puntuaciones.json)
+  var notas = null, pidiendoNotas = false;
+  function cargarNotas() {
+    if (notas || pidiendoNotas || !window.fetch) return;
+    pidiendoNotas = true;
+    fetch('puntuaciones.json').then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
+      if (!d) return;
+      notas = d;
+      // Solo se agrega la nota a las carátulas ya dibujadas, sin mover la pantalla
+      Array.prototype.forEach.call(document.querySelectorAll('#cat-grid .pcard[data-cid]'), function (card) {
+        var p = d[card.getAttribute('data-cid')], marco = card.querySelector('.pcard-poster-wrap');
+        if (!p || !marco || marco.querySelector('.pcard-nota')) return;
+        var s = document.createElement('span');
+        s.className = 'pcard-nota';
+        s.title = p[1] + ' votos en TMDB';
+        s.textContent = '★ ' + p[0].toFixed(1).replace('.', ',');
+        marco.appendChild(s);
+      });
+    }).catch(function () {});
+  }
+
   function buildCardHtml(item) {
+    cargarNotas();
     var isSeries = esSerie(item.id);
     var img = safeHttpUrl(item.image);
     var fav = isCatFav(item.id);
@@ -543,6 +568,8 @@ function _regenerator() {
     if (isDead) badges += '<span class="pcard-badge dead">⚠️ Caído</span>';
     var idioma = { 'Español': 'ESPAÑOL', 'Subtitulado ES': 'SUB ESPAÑOL', 'Inglés': 'INGLÉS', 'Japonés': 'JAPONÉS',
       'Portugués': 'PORTUGUÉS', 'Francés': 'FRANCÉS', 'Italiano': 'ITALIANO' }[item.language];
+    var p = notas && notas[item.id];
+    var estrella = p ? '<span class="pcard-nota" title="' + p[1] + ' votos en TMDB">★ ' + String(p[0].toFixed(1)).replace('.', ',') + '</span>' : '';
     if (idioma) badges += '<span class="pcard-badge' + (/ESPAÑOL/.test(idioma) ? ' es' : '') + '">' + idioma + '</span>';
     if (isSeries && epCount > 1) badges += '<span class="pcard-badge">' + epCount + ' eps</span>';
 
@@ -568,6 +595,7 @@ function _regenerator() {
       '<div class="pcard-scrim"></div>' +
       '<div class="pcard-play-ov"><div class="pcard-play-circle">▶</div></div>' +
       '<div class="pcard-badges">' + badges + '</div>' +
+      estrella +
       '<button type="button" class="pcard-fav' + (fav ? ' on' : '') + '" data-cfav="' + escHtml(item.id) + '" title="Favorito">' + (fav ? '⭐' : '☆') + '</button>' +
       '<button type="button" class="pcard-info-btn" data-cinfo="' + escHtml(item.id) + '" title="' + infoTitle + '">' + infoLabel + '</button>' +
       '</div>' +
