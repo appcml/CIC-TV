@@ -190,6 +190,10 @@ function _regenerator() {
 
   function filtrarItems() {
     var src = obtenerListaActiva();
+    if (state.lang === 'favs') {
+      cargarAmbos(renderCatalogo);
+      src = state.movies.concat(state.series);
+    }
     var q = (state.search || '').toLowerCase().trim();
     var langF = state.lang;
     var genreF = state.genre;
@@ -507,7 +511,7 @@ function _regenerator() {
   }
 
   function buildCardHtml(item) {
-    var isSeries = state.activeMode === 'series';
+    var isSeries = esSerie(item.id);
     var img = safeHttpUrl(item.image);
     var fav = isCatFav(item.id);
     var isEs = item.language === 'Español' || item.language === 'Subtitulado ES';
@@ -680,9 +684,37 @@ function _regenerator() {
     }
   }
 
+  function esSerie(id) {
+    return String(id).indexOf('ser-') === 0;
+  }
+  // Carga la lista que falte y avisa al terminar
+  function cargarAmbos(listo) {
+    if (!state.moviesLoaded && !state.loadingMovies) cargarPeliculas().then(listo);
+    if (!state.seriesLoaded && !state.loadingSeries) cargarSeries().then(listo);
+  }
+  function buscarEnTodo(id) {
+    var l = esSerie(id) ? state.series : state.movies;
+    for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
+    return null;
+  }
+  // Datos de una película o serie para la lista general de favoritos
+  function datosDe(id) {
+    var x = buscarEnTodo(id);
+    if (!x) {cargarAmbos(function () {});return null;}
+    var url = x.videoUrl || '';
+    (x.seasons || []).forEach(function (se) {
+      (se.episodes || []).forEach(function (ep) {if (!url && ep && ep.videoUrl) url = ep.videoUrl;});
+    });
+    return { id: id, name: x.title, url: url, cat: x.genre || (esSerie(id) ? 'Series' : 'Películas'), co: '', logo: safeHttpUrl(x.image), type: esSerie(id) ? 'series' : 'movie' };
+  }
+
   function reproducirDirectoPorId(id, cardEl) {
     var item = buscarItemPorId(id);
-    if (!item) return;
+    if (!item) {
+      // Favorito del otro tipo: se pasa a su sección
+      if (buscarEnTodo(id)) abrirRecomendado(esSerie(id) ? 'series' : 'movies', id);
+      return;
+    }
     marcarCardActiva(cardEl, id);
     var isSeries = state.activeMode === 'series';
     if (!isSeries) {
@@ -705,9 +737,9 @@ function _regenerator() {
   }
 
   function abrirDetallePorId(id) {
-    var item = buscarItemPorId(id);
+    var item = buscarEnTodo(id);
     if (!item) return;
-    abrirDetalle(item, state.activeMode === 'series');
+    abrirDetalle(item, esSerie(id));
   }
 
   function abrirDetalle(item, isSeries) {
@@ -1388,6 +1420,7 @@ function _regenerator() {
     reanudar: reanudarCatalogo,
     recomendar: pintarRecomendados,
     recargarFavoritos: recargarFavoritos,
+    datos: datosDe,
     continuar: pintarContinuar,
     recomendados: pedirRecomendados,
     abrir: abrirRecomendado,
