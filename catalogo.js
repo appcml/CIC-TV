@@ -588,6 +588,7 @@ function _regenerator() {
 
     var isSeries = state.activeMode === 'series';
     setTimeout(pintarRecomendados, 0);
+    setTimeout(pintarContinuar, 0);
     if (titleEl) titleEl.textContent = isSeries ? '🎞 Catálogo de Series' : '🎬 Catálogo de Películas';
 
     var isLoading = isSeries ? state.loadingSeries : state.loadingMovies;
@@ -699,7 +700,7 @@ function _regenerator() {
         return;
       }
       state.currentDetail = Object.assign({}, item, { _isSeries: true });
-      reproducirEpisodio(item, flatEps, 0);
+      reproducirEpisodio(item, flatEps, capGuardado(item.id, flatEps.length));
     }
   }
 
@@ -755,7 +756,7 @@ function _regenerator() {
 
       bodyHtml +=
       '<div class="cat-dialog-actions">' +
-      '<button type="button" class="cat-btn-play" id="cat-play-first-btn">▶ ' + (eps.length > 1 ? 'Ver Capítulo 1' : 'Reproducir ahora') + '</button>' +
+      '<button type="button" class="cat-btn-play" id="cat-play-first-btn">▶ ' + (eps.length > 1 ? (capGuardado(item.id, eps.length) ? 'Continuar Cap. ' + (capGuardado(item.id, eps.length) + 1) : 'Ver Capítulo 1') : 'Reproducir ahora') + '</button>' +
       '<button type="button" class="cat-btn-sec" id="cat-fav-detail-btn">' + (fav ? '⭐ Favorito' : '☆ Guardar') + '</button>' +
       '</div>';
 
@@ -822,7 +823,7 @@ function _regenerator() {
 
       var pfBtn = document.getElementById('cat-play-first-btn');
       if (pfBtn && flatEps.length) pfBtn.onclick = function () {
-        reproducirEpisodio(item, flatEps, 0);
+        reproducirEpisodio(item, flatEps, capGuardado(item.id, flatEps.length));
         cerrarDetalle();
       };
 
@@ -1290,7 +1291,73 @@ function _regenerator() {
 
   function abrirRecomendado(modo, id) {
     if (state.activeMode !== modo && typeof setMode === 'function') setMode(modo);
-    reanudarCatalogo({ modo: modo, id: id, ep: 0 });
+    var visto = modo === 'series' ? leerCaps()['series:' + id] : null;
+    reanudarCatalogo({ modo: modo, id: id, ep: visto ? visto.e : 0 });
+  }
+
+  // Favoritos llegados desde otro equipo
+  function recargarFavoritos() {
+    try {state.favs = JSON.parse(localStorage.getItem(CAT_FAVS_KEY) || '{}');} catch (e) {return;}
+    if (!state.activeMode) return;
+    renderFiltros();
+    if (state.lang === 'favs') renderCatalogo();
+  }
+
+  // ── Continuar viendo ─────────────────────────────────
+  function leerCaps() {
+    try {return JSON.parse(localStorage.getItem('cicCaps')) || {};} catch (e) {return {};}
+  }
+  // Capítulo por el que iba una serie (0 si no la ha visto)
+  function capGuardado(id, total) {
+    var c = leerCaps()['series:' + id];
+    return c && !c.fin ? Math.max(0, Math.min(c.e || 0, total - 1)) : 0;
+  }
+  function pintarContinuar() {
+    var grid = document.getElementById('cat-grid');
+    if (!grid || !state.activeMode) return;
+    var caja = document.getElementById('cat-cont');
+    var caps = leerCaps(), avance = {};
+    try {avance = JSON.parse(localStorage.getItem('cicAvance')) || {};} catch (e) {}
+    var claves = Object.keys(caps).filter(function (k) {return !caps[k].fin;});
+    claves.sort(function (a, b) {return caps[b].f - caps[a].f;});
+    claves = claves.slice(0, 10);
+    // Puede haber visto del otro tipo: cargar esa lista también
+    var falta = function (modo) {return claves.some(function (k) {return k.indexOf(modo + ':') === 0;});};
+    if (falta('series') && !state.seriesLoaded && !state.loadingSeries) cargarSeries().then(pintarContinuar);
+    if (falta('movies') && !state.moviesLoaded && !state.loadingMovies) cargarPeliculas().then(pintarContinuar);
+    var lista = [];
+    claves.forEach(function (k) {
+      var modo = k.slice(0, k.indexOf(':')), id = k.slice(k.indexOf(':') + 1);
+      var x = (modo === 'series' ? state.series : state.movies).filter(function (y) {return y.id === id;})[0];
+      if (!x) return;
+      var c = caps[k], p = avance[modo === 'series' ? id + '#' + c.e : id];
+      var min = p ? Math.floor(p.t / 60) + ':' + (p.t % 60 < 10 ? '0' : '') + p.t % 60 : '';
+      var donde = (modo === 'series' ? 'Cap. ' + (c.e + 1) + (min ? ' · ' : '') : '') + min;
+      lista.push({ modo: modo, x: x, donde: donde });
+    });
+    if (!lista.length || state.search) {
+      if (caja) caja.parentNode.removeChild(caja);
+      return;
+    }
+    if (!caja) {
+      caja = document.createElement('div');
+      caja.id = 'cat-cont';
+      caja.style.cssText = 'flex:0 0 auto;width:100%;box-sizing:border-box;padding:0 10px 10px;min-width:0';
+    }
+    var reco = document.getElementById('cat-reco');
+    grid.parentNode.insertBefore(caja, reco || grid);
+    caja.innerHTML = '<div style="font-size:13px;font-weight:700;margin:6px 0">▶ Continuar viendo</div>' +
+    '<div style="display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch">' + lista.map(function (e) {
+      return '<button type="button" data-rm="' + e.modo + '" data-rid="' + escHtml(e.x.id) + '" title="' + escHtml(e.x.title) + '" ' +
+      'style="flex:0 0 104px;width:104px;min-width:0;overflow:hidden;margin-right:8px;padding:0;border:0;background:none;color:inherit;cursor:pointer;text-align:left">' +
+      '<img src="' + escHtml(safeHttpUrl(e.x.image)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:104px;height:148px;object-fit:cover;border-radius:8px;background:#1b1b2a;display:block">' +
+      '<span style="display:block;font-size:10.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (e.modo === 'series' ? '🎞 ' : '🎬 ') + escHtml(e.x.title) + '</span>' +
+      '<span style="display:block;font-size:10.5px;color:#ff6f9a;font-weight:700">' + e.donde + '</span></button>';
+    }).join('') + '</div>';
+    caja.onclick = function (ev) {
+      var b = ev.target.closest('[data-rid]');
+      if (b) abrirRecomendado(b.getAttribute('data-rm'), b.getAttribute('data-rid'));
+    };
   }
 
   // Entrega las recomendaciones a la barra superior y a la pantalla final
@@ -1320,6 +1387,8 @@ function _regenerator() {
     actual: reproduccionActual,
     reanudar: reanudarCatalogo,
     recomendar: pintarRecomendados,
+    recargarFavoritos: recargarFavoritos,
+    continuar: pintarContinuar,
     recomendados: pedirRecomendados,
     abrir: abrirRecomendado,
     siguienteEpisodio: siguienteEpisodioSiAplica,
