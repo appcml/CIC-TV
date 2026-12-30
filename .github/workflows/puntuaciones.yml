@@ -1,0 +1,32 @@
+name: Puntuaciones CIC TV
+
+on:
+  schedule:
+    - cron: '37 7 * * 1'   # los lunes
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  puntuar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Consultar notas en TMDB
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+        run: python actualizar_puntuaciones.py
+      - name: Guardar cambios
+        run: |
+          git config user.email "action@github.com"
+          git config user.name "CIC TV Bot"
+          git add puntuaciones.json
+          git diff --staged --quiet && exit 0
+          git commit -m "Bot: puntuaciones"
+          git pull --rebase
+          git push
