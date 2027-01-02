@@ -304,6 +304,8 @@
   v.addEventListener('playing', quitarFin);
 
   v.addEventListener('playing', ubicar);
+  // Al retomar: salta al minuto guardado apenas se conoce la duración, sin cargar antes el comienzo
+  v.addEventListener('loadedmetadata', function () { if (actual()) ubicar(); });
   v.addEventListener('playing', anotarGusto);
   v.addEventListener('emptied', function () { ubicado = ''; });
   v.addEventListener('timeupdate', function () {
